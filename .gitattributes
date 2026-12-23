@@ -1,0 +1,6 @@
+app.min.js linguist-vendored
+css/** linguist-vendored
+lang/** linguist-vendored
+vender/** linguist-vendored
+webos/** linguist-vendored
+liquid-glass.js linguist-generated
