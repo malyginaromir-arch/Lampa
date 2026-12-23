@@ -1,0 +1,12 @@
+Lampa — https://github.com/yumata/lampa, GPL-2.0
+Исходный код: https://github.com/yumata/lampa-source, GPL-2.0
+
+В корне лежит сборка Lampa 3.5.4 (yumata/lampa, коммит 830836382376d649c1f7546bef2c3e78fe8b868f).
+
+Изменения, декабрь 2026:
+- index.html: после app.min.js загружается liquid-glass.js
+- msx/start.json: вписан адрес этой копии
+- добавлены liquid-glass.js и его исходники в папке liquid/
+- убраны Dockerfile, .dockerignore и SECURITY.md исходного проекта, README заменён
+
+Шрифты в liquid/fonts: Onest и Roboto Flex, SIL Open Font License 1.1, тексты лицензий рядом.

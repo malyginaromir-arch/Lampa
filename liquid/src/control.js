@@ -1,0 +1,249 @@
+/* Пункт управления: погода, таймер сна, тёплый свет, статус CUB — всё одной кнопкой, в том числе поверх фильма */
+import { opt, now, clock, dateLine, dom, esc, plural, shuffle } from './env'
+import { weather, onWeather, refresh } from './weather'
+import { newYearLine, season, greet } from './season'
+import { chooseSleep, sleepText, sleepOn, onSleep, onDark, nightLevel, setNight, NIGHT } from './sleep'
+import { glass, refreshLens, applyMode, currentMode } from './glass'
+import { kind } from './details'
+import { icon } from './ui'
+
+let html, opened = false, back = 'content', ticker, last
+
+const GLASS = { max: 'Преломление', blur: 'Размытие', lite: 'Лёгкое' }
+
+function tile(name, ico, title){
+    return `<div class="lg-tile lg-tile--${name} selector" data-name="${name}"><div class="lg-tile__ico">${icon(ico)}</div><div class="lg-tile__body"><div class="lg-tile__title">${title}</div><div class="lg-tile__value"></div></div></div>`
+}
+
+function build(){
+    html = dom(`<div class="lg-control">
+        <div class="lg-control__shade"></div>
+        <div class="lg-control__panel">
+            <div class="lg-control__head">
+                <div><div class="lg-control__date"></div><div class="lg-clock"></div></div>
+                <div class="lg-control__ends"></div>
+            </div>
+            <div class="lg-tile lg-tile--weather selector" data-name="weather"><div class="lg-control__weather"></div></div>
+            <div class="lg-control__grid">
+                ${tile('sleep', 'moon', 'Таймер сна')}
+                ${tile('night', 'warm', 'Тёплый свет')}
+                ${tile('glass', 'drop', 'Стекло')}
+                ${tile('random', 'dice', 'Что посмотреть')}
+                ${tile('saver', 'screen', 'Заставка')}
+                ${tile('snow', 'snow', 'Новый год')}
+            </div>
+            <div class="lg-tile lg-tile--cub selector" data-name="cub">
+                <div class="lg-tile__face"></div>
+                <div class="lg-tile__body"><div class="lg-tile__title"></div><div class="lg-tile__value"></div></div>
+                <div class="lg-tile__badge"></div>
+            </div>
+        </div>
+    </div>`)
+
+    glass(html.querySelector('.lg-control__panel'), { bezel: 34, blur: 0.85 })
+
+    html.querySelector('.lg-control__shade').addEventListener('click', close)
+
+    let tiles = html.querySelectorAll('.lg-tile')
+
+    for(let i = 0; i < tiles.length; i++){
+        tiles[i].addEventListener('hover:enter', () => run(tiles[i].getAttribute('data-name')))
+        tiles[i].addEventListener('hover:focus', () => { last = tiles[i] })
+    }
+
+    onWeather(drawWeather)
+    onSleep(() => opened && draw())
+    onDark(() => opened && close())
+}
+
+function drawWeather(){
+    let w   = weather()
+    let box = html.querySelector('.lg-control__weather')
+
+    html.querySelector('.lg-tile--weather').classList.toggle('hide', !opt('weather'))
+
+    if(!w){
+        box.innerHTML = '<div class="lg-control__empty">Погоды пока нет. Город можно указать в настройках Liquid Glass.</div>'
+
+        return
+    }
+
+    box.innerHTML = `<div class="lg-now">${icon(w.icon)}<b>${w.temp}</b>
+        <div><div>${w.city ? esc(w.city) + ', ' : ''}${esc(w.text)}</div><span>Ощущается ${w.feels}, ветер ${w.wind} м/с</span></div></div>
+        <div class="lg-hours">${w.hours.map(h => `<div><span>${h.time}</span>${icon(h.icon)}<b>${h.temp}</b></div>`).join('')}</div>`
+}
+
+function value(name, text, on){
+    let elem = html.querySelector('.lg-tile--' + name)
+
+    elem.querySelector('.lg-tile__value').textContent = text
+    elem.classList.toggle('lg-tile--on', Boolean(on))
+}
+
+function draw(){
+    let d = now()
+
+    html.querySelector('.lg-clock').textContent         = clock(d)
+    html.querySelector('.lg-control__date').textContent = dateLine(d)
+
+    let v    = Lampa.Player.opened() && Lampa.PlayerVideo.video()
+    let ends = html.querySelector('.lg-control__ends')
+
+    if(v && v.duration && isFinite(v.duration)) ends.innerHTML = '<span>Фильм закончится в</span><b>' + clock(now((v.duration - v.currentTime) / (v.playbackRate || 1))) + '</b>'
+    else ends.innerHTML = newYearLine() ? '<span>' + newYearLine() + '</span>' : ''
+
+    value('sleep', sleepText(), sleepOn())
+    value('night', NIGHT[nightLevel()], nightLevel())
+    value('glass', (opt('glass') == 'auto' ? 'Авто: ' + GLASS[currentMode()].toLowerCase() : GLASS[currentMode()]), false)
+    value('random', 'Выбрать наугад', false)
+    value('saver', 'Показать сейчас', false)
+    value('snow', season() ? 'Поздравление' : '', false)
+
+    html.querySelector('.lg-tile--snow').classList.toggle('hide', !season())
+    html.querySelector('.lg-tile--random').classList.toggle('hide', Lampa.Player.opened())
+    html.querySelector('.lg-tile--saver').classList.toggle('hide', Lampa.Player.opened())
+    html.querySelector('.lg-tile--snow').classList.toggle('hide', Lampa.Player.opened() || !season())
+
+    account()
+}
+
+/** Статус подписки берём там же, где его берёт сама Lampa */
+function account(){
+    let box    = html.querySelector('.lg-tile--cub')
+    let permit = Lampa.Account.Permit || {}
+    let signed = Boolean(permit.token)
+    let days   = Lampa.Account.hasPremium()
+    let face   = document.querySelector('.head .open--profile img')
+    let online = Boolean(document.querySelector('.head .item--socket.status--live'))
+
+    box.querySelector('.lg-tile__face').innerHTML    = signed && face ? '<img src="' + esc(face.src) + '">' : icon('person')
+    box.querySelector('.lg-tile__title').textContent = signed ? (permit.profile && permit.profile.name) || 'Профиль CUB' : 'Аккаунт CUB'
+    box.querySelector('.lg-tile__value').innerHTML   = signed ? '<i class="lg-dot' + (online ? ' lg-dot--on' : '') + '"></i>' + (online ? 'Синхронизация работает' : 'Нет связи с CUB') : 'Войти в аккаунт'
+
+    let badge = box.querySelector('.lg-tile__badge')
+
+    badge.classList.toggle('hide', !days)
+    badge.textContent = days ? 'Premium, ' + days + ' ' + plural(days, 'день', 'дня', 'дней') : ''
+}
+
+function run(name){
+    if(name == 'sleep') chooseSleep(draw)
+    if(name == 'night'){
+        setNight((nightLevel() + 1) % NIGHT.length)
+        draw()
+    }
+    if(name == 'glass'){
+        let list = ['auto', 'max', 'blur', 'lite']
+
+        Lampa.Storage.set('lg_slow', 'false')
+        Lampa.Storage.set('lg_glass', list[(list.indexOf(opt('glass')) + 1) % list.length])
+
+        applyMode()
+        draw()
+    }
+    if(name == 'weather') refresh(true)
+    if(name == 'random') random()
+    if(name == 'saver'){
+        close()
+
+        Lampa.Screensaver.show()
+    }
+    if(name == 'snow'){
+        close()
+
+        greet()
+    }
+    if(name == 'cub'){
+        if(Lampa.Player.opened()) return
+
+        close()
+
+        Lampa.Controller.toggle('settings')
+
+        setTimeout(() => Lampa.Settings.create('account'), 60)
+    }
+}
+
+function random(){
+    let list = []
+
+    ;['wath', 'book', 'like'].forEach(type => {
+        try{ list = list.concat(Lampa.Favorite.get({ type: type }) || []) } catch(e){}
+    })
+
+    // в закладках пусто — выбираем из того, что сейчас на экране
+    if(list.length < 3){
+        let cards = document.querySelectorAll('.activity--active .card')
+
+        for(let i = 0; i < cards.length; i++) if(cards[i].card_data && cards[i].card_data.id) list.push(cards[i].card_data)
+    }
+
+    let card = shuffle(list.filter(c => c.id && (c.title || c.name)))[0]
+
+    if(!card) return Lampa.Noty.show('Добавьте что-нибудь в закладки, и я выберу')
+
+    close()
+
+    Lampa.Activity.push({ url: '', component: 'full', id: card.id, method: kind(card), card: card, source: card.source || 'tmdb' })
+}
+
+export function open(){
+    if(opened) return
+
+    if(!html) build()
+
+    opened = true
+    back   = Lampa.Controller.enabled().name
+
+    refresh()
+    draw()
+    drawWeather()
+
+    document.body.appendChild(html)
+    document.body.classList.add('lg-control--open')
+
+    setTimeout(() => {
+        html.classList.add('lg-control--show')
+
+        refreshLens()
+    }, 30)
+
+    ticker = setInterval(draw, 1000)
+
+    let move = dir => () => { if(Navigator.canmove(dir)) Navigator.move(dir) }
+
+    Lampa.Controller.add('lg_control', {
+        toggle: () => {
+            Lampa.Controller.collectionSet(html, false, true)
+            Lampa.Controller.collectionFocus(last && last.offsetParent ? last : html.querySelector('.lg-tile--sleep'), html, true)
+        },
+        up: move('up'),
+        down: move('down'),
+        right: move('right'),
+        left: () => Navigator.canmove('left') ? Navigator.move('left') : close(),
+        back: close
+    })
+
+    Lampa.Controller.toggle('lg_control')
+}
+
+export function close(){
+    if(!opened) return
+
+    opened = false
+
+    clearInterval(ticker)
+
+    html.classList.remove('lg-control--show')
+    document.body.classList.remove('lg-control--open')
+
+    setTimeout(() => {
+        if(!opened && html.parentNode) html.parentNode.removeChild(html)
+    }, 380)
+
+    Lampa.Controller.toggle(back && back != 'lg_control' ? back : 'content')
+}
+
+export function initControl(){
+    Lampa.Player.listener.follow('destroy', close)
+}

@@ -1,0 +1,68 @@
+/* Раздел «Liquid Glass» в настройках Lampa */
+import { applyMode } from './glass'
+import { refresh } from './weather'
+import { greet, season } from './season'
+import icons from './icons'
+
+const NAME = 'liquid_glass'
+
+function param(name, type, def, title, descr, extra){
+    let data = {
+        component: NAME,
+        param: { name: 'lg_' + name, type: type, default: def },
+        field: { name: title, description: descr }
+    }
+
+    if(extra) for(let k in extra){
+        if(k == 'onChange' || k == 'onRender') data[k] = extra[k]
+        else data.param[k] = extra[k]
+    }
+
+    Lampa.SettingsApi.addParam(data)
+}
+
+function heading(title){
+    Lampa.SettingsApi.addParam({ component: NAME, param: { name: 'lg_t_' + title, type: 'title' }, field: { name: title } })
+}
+
+export function initSettings(){
+    Lampa.SettingsApi.addComponent({ component: NAME, name: 'Liquid Glass', icon: icons.drop })
+
+    let reload = () => Lampa.Noty.show('Применится после перезапуска Lampa')
+
+    heading('Вид')
+    param('glass', 'select', 'auto', 'Стекло', 'Авто подбирает вариант под телевизор и упрощает его, если интерфейс начинает тормозить', {
+        values: { auto: 'Авто', max: 'Преломление', blur: 'Размытие', lite: 'Лёгкое, без размытия' },
+        onChange: () => {
+            Lampa.Storage.set('lg_slow', 'false')
+
+            applyMode()
+        }
+    })
+    param('hero', 'trigger', true, 'Витрина на главной', 'Кадр, описание и время окончания для фильма в фокусе', { onChange: reload })
+    param('poster', 'trigger', false, 'Постер на странице фильма', '', {
+        onChange: v => document.body.classList.toggle('lg-poster', v === true || v === 'true')
+    })
+
+    heading('Просмотр')
+    param('pause', 'trigger', true, 'Экран паузы', 'Часы, погода и факты через 5 секунд после паузы')
+    param('facts', 'trigger', true, 'Факты о кино', '')
+    param('ai', 'trigger', true, 'Факты CUB Premium', 'Загружать «Интересные факты» о фильме на паузе. Нужна подписка, один запрос на фильм')
+    param('saver', 'trigger', true, 'Заставка Liquid Glass', 'Заменяет обычную заставку Lampa. Заставки из магазина CUB работают как раньше')
+
+    heading('Погода')
+    param('weather', 'trigger', true, 'Показывать погоду', 'Данные Open-Meteo. Без города место определяется по IP через geojs.io', { onChange: () => refresh(true) })
+    param('city', 'input', '', 'Город', '', { values: '', placeholder: 'Определить автоматически', onChange: () => refresh(true) })
+
+    heading('Праздник')
+    param('snow', 'trigger', true, 'Снег на заставке и паузе', 'С 10 декабря по 14 января')
+    param('greet', 'trigger', true, 'Новогоднее поздравление', '')
+
+    if(season()) param('greet_now', 'button', '', 'Показать поздравление', '', {
+        onChange: () => {
+            Lampa.Controller.toggle('content')
+
+            greet()
+        }
+    })
+}
