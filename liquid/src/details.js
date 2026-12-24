@@ -25,6 +25,16 @@ function logo(images){
     return best ? best.file_path : ''
 }
 
+/** Ответ TMDB бывает по полмегабайта: на телевизоре держим в памяти только нужное */
+function slim(json){
+    if(json.images) json.images = { backdrops: (json.images.backdrops || []).filter(b => !b.iso_639_1).slice(0, 12) }
+
+    if(json.credits) json.credits = {
+        cast: (json.credits.cast || []).slice(0, 20),
+        crew: (json.credits.crew || []).slice(0, 80)
+    }
+}
+
 export function details(card, done){
     if(!usable(card)) return done(null)
 
@@ -37,7 +47,7 @@ export function details(card, done){
 
     let lang = Lampa.Storage.field('tmdb_lang') || 'ru'
     let url  = Lampa.TMDB.api(type + '/' + card.id + '?api_key=' + Lampa.TMDB.key() + '&language=' + lang +
-        '&append_to_response=images,credits&include_image_language=' + lang + ',en,null')
+        '&append_to_response=images,credits,external_ids&include_image_language=' + lang + ',en,null')
 
     network.timeout(12000)
     network.silent(url, json => {
@@ -46,10 +56,12 @@ export function details(card, done){
             json.lg_type = type
             json.lg_logo = logo(json.images)
 
+            slim(json)
+
             memory[key] = json
             order.push(key)
 
-            if(order.length > 60) delete memory[order.shift()]
+            if(order.length > 40) delete memory[order.shift()]
 
             done(json)
         }

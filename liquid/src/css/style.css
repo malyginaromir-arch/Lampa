@@ -679,3 +679,110 @@ body.lg.true--mobile .wrap__content, body.lg.true--mobile .wrap__left{ padding-t
     .lg-clock--big{ font-size: 7em; }
 }
 .lg-hours:empty{ display: none; }
+
+/* ---------- Оценки ---------- */
+
+.lg-hero__marks{ display: flex; align-items: center; height: 2em; margin-top: 1em; white-space: nowrap; }
+.lg-hero__marks + .lg-hero__meta{ margin-top: .6em; }
+.lg-mark-box{ display: flex; align-items: center; margin-right: 1.5em; font-weight: 600; font-size: 1.02em; color: rgba(255,255,255,.82); }
+.lg-mark-box .lg-mark{ font-size: 1.12em; font-weight: 700; color: #fff; border-radius: .4em; padding: .2em .5em .22em; margin-right: .5em; }
+.lg .lg-mark--good, .lg .lg-rate--good > div:first-child{ background: #2f9e41; color: #fff; }
+.lg .lg-mark--fair, .lg .lg-rate--fair > div:first-child{ background: #6f757d; color: #fff; }
+.lg .lg-mark--bad,  .lg .lg-rate--bad  > div:first-child{ background: #d8352a; color: #fff; }
+.lg-informer{ height: 2.5em; border-radius: .4em; margin-right: 1em; display: block; }
+.lg .full-start-new__rate-line{ align-items: center; }
+
+/* ---------- Оформление «Кинотеатр» ---------- */
+
+body.lg--kino{ background: #000 !important; }
+body.lg--kino:not(.lg-staged) .background{ opacity: 0; }
+.lg--kino .lg-glass{ background: #1a1a1a; box-shadow: none; }
+.lg--kino .lg-glass::after,
+.lg--kino .selectbox__content::after,
+.lg--kino .settings__content::after,
+.lg--kino .modal__content::after{ display: none; }
+
+.lg--kino .head__actions > .lg-glass,
+.lg--kino .head__time > .lg-glass{ display: none; }
+.lg--kino .head__time{ padding-right: 0; }
+.lg--kino .head__action,
+.lg--kino .head__action.focus,
+.lg--kino .head__action.hover{ border-radius: .8em; }
+.lg--kino .head__title{ font-weight: 700; font-size: 1.6em; }
+
+.lg--kino .lg-side{ top: 0; bottom: 0; left: 0; right: 0; border-radius: 0; }
+.lg--kino .lg-side .lg-glass{ background: #0d0d0d; }
+.lg--kino .menu__item{ border-radius: .7em; }
+
+.lg--kino .items-line__title{ font-size: 1.62em; font-weight: 700; }
+.lg--kino .items-line__more{ border-radius: .6em; background: #262626; }
+.lg--kino .card__img, .lg--kino .card__filter, .lg--kino .card__textbox, .lg--kino .card-more__box,
+.lg--kino .full-episode, .lg--kino .full-episode__img img, .lg--kino .full-episode__body{ border-radius: .65em; }
+.lg--kino .card__promo{ border-bottom-left-radius: .65em; border-bottom-right-radius: .65em; }
+.lg--kino .card__img{ background-color: #1a1a1a; }
+.lg--kino .card__view{ transition: transform .2s ease-out; }
+.lg--kino .card.focus .card__view::after,
+.lg--kino .card.hover .card__view::after,
+.lg--kino .card-episode.focus .full-episode::after,
+.lg--kino .full-episode.focus::after,
+.lg--kino .card-more.focus .card-more__box::after,
+.lg--kino .season-episode.focus::after,
+.lg--kino .torrent-item.focus::after,
+.lg--kino .register.focus::after,
+.lg--kino .explorer-card__head-img.focus::after{ top: -.3em; left: -.3em; right: -.3em; bottom: -.3em; border-width: .22em; border-radius: .9em; background: none; box-shadow: none; }
+
+.lg--kino .card__vote{ left: .5em; top: .5em; right: auto; bottom: auto; border-radius: .35em; padding: .22em .45em .25em; font-weight: 700; line-height: 1; }
+.lg--kino .card__type{ left: auto; right: .6em; top: .6em; border-radius: .4em; background: rgba(0,0,0,.7); }
+.lg--kino .card__quality{ border-radius: .4em; }
+.lg--kino .card__icons{ top: 2.6em; justify-content: flex-start; padding-left: .5em; }
+
+.lg--kino .lg-title__text{ font-weight: 700; }
+.lg--kino .lg-vote{ border-radius: .35em; }
+
+.lg--kino .full-start__button{ border-radius: .75em; background: #262626; box-shadow: none; }
+.lg--kino .full-start__button.focus{ background: #fff; color: #000; box-shadow: none; }
+.lg--kino .full-start-new__buttons .button--play{ background: linear-gradient(135deg, #ff5500 55%, #e8a200); color: #fff; }
+.lg--kino .full-start-new__buttons .button--play.focus{ background: linear-gradient(135deg, #ff5500 55%, #e8a200); color: #fff; box-shadow: 0 0 0 .16em #000, 0 0 0 .38em #fff; }
+.lg--kino .full-start__rate{ background: none; padding: 0; margin-right: 1.3em; border-radius: 0; }
+.lg--kino .full-start__rate > div:first-child{ border-radius: .35em; padding: .22em .5em .25em; font-size: 1.15em; }
+.lg--kino .full-start__pg, .lg--kino .full-start__status{ border-radius: .4em; }
+.lg--kino .full-descr__tag, .lg--kino .tag-count,
+.lg--kino .full-person, .lg--kino .full-review, .lg--kino .full-review-add{ border-radius: .75em; background-color: #1a1a1a; }
+.lg--kino .full-descr__tag.focus, .lg--kino .tag-count.focus,
+.lg--kino .full-person.focus, .lg--kino .full-review-add.focus{ background-color: #fff; }
+.lg--kino .full-person__photo{ border-radius: .65em; }
+
+.lg--kino .selectbox__content, .lg--kino .settings__content, .lg--kino .modal__content{ background: #161616; }
+.lg--kino .selectbox-item, .lg--kino .settings-folder, .lg--kino .settings-param{ border-radius: .75em; }
+.lg--kino .modal__button, .lg--kino .simple-button{ border-radius: .75em; background-color: #2b2b2b; }
+.lg--kino .modal__button.focus, .lg--kino .simple-button.focus{ background-color: #fff; }
+.lg--kino .noty, .lg--kino .bell__item{ border-radius: 1em; background: #262626; }
+.lg--kino .search{ background: #000; }
+.lg--kino .search__bar, .lg--kino .search-source, .lg--kino .search-history-key{ border-radius: .75em; }
+.lg--kino .navigation-tabs__button{ border-radius: .7em; }
+@media screen and (min-width: 768px){
+    .lg--kino .selectbox__content, .lg--kino .settings__content{ border-radius: 1.2em; }
+    .lg--kino .modal:not(.modal--full){ background: rgba(0,0,0,.75); }
+    .lg--kino .modal:not(.modal--full) .modal__content{ border-radius: 1.2em; }
+}
+
+.lg--kino .lg-control__panel{ border-radius: 1.3em; }
+.lg--kino .lg-control__panel > .lg-glass{ background: #161616; }
+.lg--kino .lg-tile{ border-radius: .85em; background: #262626; }
+.lg--kino .lg-tile.focus{ background: #fff; box-shadow: none; }
+.lg--kino .lg-control__shade{ background: rgba(0,0,0,.6); }
+
+.lg--kino .player-panel__body{ border-radius: 0; margin: 0; padding: 5em 3.4em 2.6em; }
+.lg--kino .player-panel__body > .lg-glass{ background: linear-gradient(to top, rgba(0,0,0,.92), rgba(0,0,0,.6) 55%, rgba(0,0,0,0)); }
+.lg--kino .player-panel__position{ background-color: #ff5500; }
+.lg--kino .player-panel__apex{ margin-bottom: -3.4em; left: 3.4em; right: 3.4em; }
+.lg--kino .lg-corner > .lg-glass{ display: none; }
+.lg--kino .lg-corner{ padding-right: .6em; }
+.lg--kino .player-skip, .lg--kino .player-next__episode{ border-radius: .8em; }
+.lg--kino .lg-pause__card{ border-radius: 1.2em; }
+.lg--kino .lg-pause__card > .lg-glass{ background: rgba(20,20,20,.92); }
+.lg--kino .lg-pause__bar > div{ background: #ff5500; }
+.lg--kino .lg-greet__card{ border-radius: 1.6em; }
+.lg--kino .lg-greet__button{ border-radius: .75em; }
+.lg--kino .lg-tv__item > div{ background: #1f1f1f; border-radius: .7em; box-shadow: none; }
+.lg--kino .lg-tv__item.focus > div{ background: #fff; box-shadow: none; }

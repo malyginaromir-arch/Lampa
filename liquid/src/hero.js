@@ -1,10 +1,11 @@
 /* Главная и каталоги: над рядами — крупная витрина того, что сейчас в фокусе */
-import { opt, isTv, dom, esc, human, timer as stamp, clock, now, clean } from './env'
+import { opt, isTv, weak, dom, esc, human, timer as stamp, clock, now, clean } from './env'
 import { details, runtime, titleInto, image, kind } from './details'
 import { stage, stageMode } from './stage'
 import { icon } from './ui'
 import { progress, unfinished } from './resume'
 import { frameSize, flag } from './route'
+import { marks, marksHtml, rates, tone } from './rates'
 
 const WHERE = ['main', 'category']
 
@@ -32,6 +33,7 @@ function mount(object){
     let hero = dom(`<div class="lg-hero">
         <div class="lg-hero__body">
             <div class="lg-hero__title lg-title"></div>
+            <div class="lg-hero__marks"></div>
             <div class="lg-hero__meta"></div>
             <div class="lg-hero__text"></div>
             <div class="lg-hero__ends"></div>
@@ -48,13 +50,14 @@ function mount(object){
     Lampa.Layer.update(slide)
 }
 
-export function metaLine(card, info){
+export function metaLine(card, info, bare){
     let out  = []
-    let vote = parseFloat(card.vote_average || (info && info.vote_average) || 0)
+    let mark = marks(card, info)
+    let vote = bare ? 0 : mark.kp || mark.tmdb
     let date = (card.release_date || card.first_air_date || '') + ''
     let time = info ? runtime(info) : 0
 
-    if(vote > 0) out.push('<b class="lg-vote">' + vote.toFixed(1) + '</b>')
+    if(vote > 0) out.push('<b class="lg-vote lg-mark--' + tone(vote) + '">' + vote.toFixed(1) + '</b>')
     if(date.length >= 4) out.push(esc(date.slice(0, 4)))
 
     if(info){
@@ -92,7 +95,8 @@ export function endsText(info, card){
 function draw(hero, card, info){
     titleInto(hero.querySelector('.lg-title'), info, card)
 
-    hero.querySelector('.lg-hero__meta').innerHTML   = metaLine(card, info)
+    hero.querySelector('.lg-hero__meta').innerHTML   = metaLine(card, info, true)
+    hero.querySelector('.lg-hero__marks').innerHTML  = marksHtml(marks(card, info))
     hero.querySelector('.lg-hero__text').textContent = clean((info && info.overview) || card.overview || '')
 
     let ends = endsText(info, card)
@@ -105,7 +109,7 @@ function ahead(elem){
     let next = elem && elem.nextElementSibling
     let card = next && next.card_data
 
-    if(!card || !card.id || card.profile_path || card.gender) return
+    if(!card || !card.id || card.profile_path || card.gender || weak()) return
 
     details(card, info => {
         if(card.backdrop_path){
@@ -165,6 +169,11 @@ function show(card, elem){
 
                 ahead(elem)
             }, 130)
+
+            // оценки спрашиваем, только если на фильме остановились
+            timer = setTimeout(() => rates(card, info, m => {
+                if(hero.lg_id == id) hero.querySelector('.lg-hero__marks').innerHTML = marksHtml(m)
+            }), 700)
         })
     }, first ? 0 : 260)
 }

@@ -5,6 +5,25 @@ import { stage, stageMode } from './stage'
 import { endsText } from './hero'
 import { icon } from './ui'
 import { frameSize, flag } from './route'
+import { rates, informer, tone } from './rates'
+
+/** Оценки в строке Lampa: Кинопоиск, Иви, IMDb, TMDB */
+function fill(line, m){
+    [['tmdb', 'TMDB'], ['imdb', 'IMDb'], ['ivi', 'Иви'], ['kp', 'Кинопоиск']].forEach(a => {
+        let box = line.querySelector('.rate--' + a[0])
+
+        if(!m[a[0]]) return
+
+        if(!box) box = dom('<div class="full-start__rate rate--' + a[0] + '"><div></div><div></div></div>')
+
+        box.classList.remove('hide')
+        box.children[0].textContent = m[a[0]].toFixed(1)
+        box.children[1].textContent = a[1]
+        box.classList.add('lg-rate--' + tone(m[a[0]]))
+
+        line.insertBefore(box, line.firstChild)
+    })
+}
 
 function decorate(object, movie){
     let slide = object.activity && object.activity.render(true)
@@ -28,6 +47,14 @@ function decorate(object, movie){
 
             titleInto(title, info, movie)
         }
+
+        let line_rate = start.querySelector('.full-start-new__rate-line')
+
+        if(line_rate) rates(movie, info, m => {
+            fill(line_rate, m)
+
+            informer(movie, info, img => line_rate.insertBefore(img, line_rate.firstChild))
+        })
 
         let text = endsText(info, movie)
         let ends = dom('<div class="lg-ends">' + (text ? icon('end') + '<span class="lg-when">' + text + '</span>' : '') + flag() + '</div>')

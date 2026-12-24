@@ -11,6 +11,20 @@ export function opt(name){
     return value
 }
 
+/** Новый вид — как в онлайн-кинотеатре, прежний — жидкое стекло */
+export function kino(){
+    return opt('style') != 'glass'
+}
+
+/** Слабый телевизор: кадры поменьше, ничего не грузим заранее */
+export function weak(){
+    let ua     = navigator.userAgent
+    let tizen  = ua.match(/Tizen (\d+)/)
+    let chrome = ua.match(/Chrom(?:e|ium)\/(\d+)/)
+
+    return Boolean(Lampa.Storage.get('lg_slow', 'false')) || Boolean(tizen && tizen[1] < 6) || Boolean(Lampa.Platform.tv() && chrome && chrome[1] < 80)
+}
+
 export function isTv(){
     return Lampa.Platform.screen('tv') && !document.body.classList.contains('true--mobile') && !document.body.classList.contains('light--version')
 }

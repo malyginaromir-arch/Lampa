@@ -32,7 +32,15 @@ export function initSettings(){
     let reload = () => Lampa.Noty.show('Применится после перезапуска Lampa')
 
     heading('Вид')
-    param('glass', 'select', 'auto', 'Стекло', 'Авто подбирает вариант под телевизор и упрощает его, если интерфейс начинает тормозить', {
+    param('style', 'select', 'kino', 'Оформление', 'Кинотеатр: чёрный фон, плоские панели, цветные оценки. Работает быстрее на любом телевизоре', {
+        values: { kino: 'Кинотеатр', glass: 'Жидкое стекло' },
+        onChange: () => {
+            Lampa.Storage.set('lg_slow', 'false')
+
+            applyMode()
+        }
+    })
+    param('glass', 'select', 'auto', 'Стекло', 'Для оформления «Жидкое стекло». Авто подбирает вариант под телевизор и упрощает его, если интерфейс начинает тормозить', {
         values: { auto: 'Авто', max: 'Преломление', blur: 'Размытие', lite: 'Лёгкое, без размытия' },
         onChange: () => {
             Lampa.Storage.set('lg_slow', 'false')
@@ -44,6 +52,10 @@ export function initSettings(){
     param('poster', 'trigger', false, 'Постер на странице фильма', '', {
         onChange: v => document.body.classList.toggle('lg-poster', v === true || v === 'true')
     })
+
+    heading('Оценки')
+    param('rates', 'trigger', true, 'Кинопоиск, Иви и IMDb', 'Название и год фильма отправляются в поиск Иви')
+    param('kp_key', 'input', '', 'Ключ для Кинопоиска', 'Необязательно. С бесплатным ключом с kinopoiskapiunofficial.tech оценка Кинопоиска будет почти у всех фильмов', { values: '', placeholder: 'Не указан' })
 
     heading('Просмотр')
     param('pause', 'trigger', true, 'Экран паузы', 'Часы, погода и факты через 5 секунд после паузы')

@@ -2,7 +2,7 @@
  * Связь: проверяет, откуда быстрее идут каталог и постеры, и выбирает лучший путь.
  * Свои серверы не добавляет — выбирает из тех, что уже встроены в Lampa (прямой адрес TMDB и её запасные).
  */
-import { opt, esc } from './env'
+import { opt, esc, weak as weakTv } from './env'
 import { icon } from './ui'
 
 const POSTER  = '/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'
@@ -268,7 +268,7 @@ export function routeText(){
 }
 
 export function frameSize(){
-    return Lampa.Storage.get('lg_line', 'fast') == 'slow' ? 'w780' : 'w1280'
+    return weakTv() || Lampa.Storage.get('lg_line', 'fast') == 'slow' ? 'w780' : 'w1280'
 }
 
 function speed(ms){

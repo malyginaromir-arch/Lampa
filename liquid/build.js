@@ -14,9 +14,10 @@ const { minify } = require('terser')
 function flatten(css){
     const vars = {}
 
-    css.replace(/(--[a-z-]+):([^;}]+)/g, (m, name, value) => { vars[name] = value })
+    css.replace(/[{;](--[a-z-]+):([^;{}]+)(?=[;}])/g, (m, name, value) => { vars[name] = value })
 
-    return css.replace(/--[a-z-]+:[^;}]+;?/g, '').replace(/([{;])([a-z-]+:[^;{}]*var\(--[^;{}]*)/g, (m, start, rule) => {
+    // объявление стоит только после { или ; — иначе под замену попадёт селектор вида .lg--kino:not(…)
+    return css.replace(/([{;])(?:--[a-z-]+:[^;{}]+(?:;|(?=})))+/g, '$1').replace(/([{;])([a-z-]+:[^;{}]*var\(--[^;{}]*)/g, (m, start, rule) => {
         const plain = rule.replace(/var\((--(?!ink)[a-z-]+)\)/g, (v, name) => vars[name])
 
         return start + (plain.indexOf('var(--ink)') < 0 ? plain : plain.replace(/var\(--ink\)/g, vars['--ink']) + ';' + plain.replace(/var\(--ink\)/g, 'var(--ink,' + vars['--ink'] + ')'))

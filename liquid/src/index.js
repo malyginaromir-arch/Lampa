@@ -21,6 +21,7 @@ import { initSeason } from './season'
 import { initRoute } from './route'
 import { initTv } from './tv'
 import { initGuard } from './guard'
+import { initRates } from './rates'
 import { initResume, resumeRow } from './resume'
 
 function fonts(){
@@ -57,7 +58,23 @@ function screen(object){
     stage('')
 }
 
+/** Lampa дважды подряд закрылась сразу после запуска — включаем облегчённый режим */
+function careful(){
+    let fails = parseInt(localStorage.getItem('lg_boot')) || 0
+
+    localStorage.setItem('lg_boot', fails + 1)
+
+    setTimeout(() => localStorage.setItem('lg_boot', 0), 20000)
+
+    if(fails < 2 || Lampa.Storage.get('lg_slow', 'false')) return
+
+    Lampa.Storage.set('lg_slow', 'true')
+    Lampa.Noty.show('Lampa закрывалась сразу после запуска. Включил облегчённый режим')
+}
+
 function start(){
+    step('careful', careful)
+
     let style = document.createElement('style')
 
     style.id          = 'liquid-glass'
@@ -79,6 +96,7 @@ function start(){
     step('pause',    initPause)
     step('saver',    initSaver)
     step('season',   initSeason)
+    step('rates',    initRates)
     step('resume',   initResume)
     step('route',    initRoute)
     step('tv',       initTv)
@@ -115,7 +133,7 @@ if(!window.liquid_glass_ready && window.Lampa && modern()){
         type: 'other',
         version: '__VERSION__',
         name: 'Liquid Glass',
-        description: 'Дизайн в стиле Liquid Glass, экран паузы, погода, факты и таймер сна'
+        description: 'Новый дизайн, оценки Кинопоиска и Иви, экран паузы, телевидение и таймер сна'
     }
 
     step('settings', initSettings)

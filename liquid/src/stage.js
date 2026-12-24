@@ -1,5 +1,5 @@
 /* Сцена: кадр фильма во весь экран позади интерфейса */
-import { dom } from './env'
+import { dom, kino } from './env'
 
 let html, slots, view = 0, current = '', timer
 let tone = {}
@@ -17,7 +17,7 @@ export function initStage(){
 
 /** Оттенок тени берём из самого кадра, чтобы края не были просто чёрными */
 function ink(img, src){
-    if(!tone[src]){
+    if(!tone[src] && !kino()){
         tone[src] = '9,11,14'
 
         try{
@@ -46,7 +46,7 @@ function ink(img, src){
         catch(e){}
     }
 
-    html.style.setProperty('--ink', tone[src])
+    html.style.setProperty('--ink', kino() ? '0,0,0' : tone[src])
 }
 
 export function stage(src, wait){

@@ -1,5 +1,5 @@
 /* Новый год: поздравление, обратный отсчёт и снег на заставках */
-import { opt, now, dom, two, plural } from './env'
+import { opt, now, dom, two, plural, weak } from './env'
 import { glass, refreshLens } from './glass'
 
 /** Сколько до Нового года, с 10 декабря по 14 января */
@@ -29,7 +29,7 @@ export function newYearLine(){
 
 /** Лёгкий снег на canvas в половинном разрешении */
 export function snow(parent, amount){
-    if(!opt('snow') || !season()) return { stop: () => {} }
+    if(!opt('snow') || !season() || weak()) return { stop: () => {} }
 
     let canvas = document.createElement('canvas')
     let w      = canvas.width  = Math.round(window.innerWidth / 2)

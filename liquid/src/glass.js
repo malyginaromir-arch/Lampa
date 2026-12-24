@@ -4,7 +4,7 @@
  *   blur — размытие фона, блик и кромка
  *   lite — то же стекло без размытия, для слабых телевизоров
  */
-import { opt } from './env'
+import { opt, kino } from './env'
 
 const BLUR = 'backdrop-filter'
 
@@ -24,7 +24,7 @@ function chromium(){
 }
 
 export function resolveMode(){
-    if(!supports('blur(2px)')) return 'lite'
+    if(kino() || !supports('blur(2px)')) return 'lite'
 
     let want = opt('glass')
 
@@ -45,6 +45,7 @@ export function applyMode(){
     body.remove('lg--blur')
     body.remove('lg--lite')
     body.add('lg--' + mode)
+    body.toggle('lg--kino', kino())
 
     lens.forEach(l => { l.w = 0 })
 
