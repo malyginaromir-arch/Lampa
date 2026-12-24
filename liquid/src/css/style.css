@@ -75,7 +75,7 @@ body.lg .simple-keyboard-input{ font-family: "LG Onest", "SegoeUI", sans-serif; 
     padding: 1.5px;
     pointer-events: none;
     background: linear-gradient(135deg, rgba(255,255,255,.70), rgba(255,255,255,.14) 28%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.42));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
     -webkit-mask-composite: xor;
             mask-composite: exclude;
 }

@@ -1,6 +1,8 @@
 import css from './css/style.css'
-import cyrillic from '../fonts/onest-cyrillic-wght-normal.woff2'
-import latin from '../fonts/onest-latin-wght-normal.woff2'
+import cyrillic from '../fonts/onest-cyrillic-400.woff2'
+import cyrillicBold from '../fonts/onest-cyrillic-600.woff2'
+import latin from '../fonts/onest-latin-400.woff2'
+import latinBold from '../fonts/onest-latin-600.woff2'
 import digits from '../fonts/clock.woff2'
 
 import { initSettings } from './settings'
@@ -24,9 +26,13 @@ import { initResume, resumeRow } from './resume'
 function fonts(){
     let face = (name, src, range, weight) => '@font-face{font-family:"' + name + '";font-display:swap;font-weight:' + weight + ';src:url(' + src + ') format("woff2");unicode-range:' + range + '}'
 
-    return face('LG Onest', cyrillic, 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116', '100 900') +
-        face('LG Onest', latin, 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215', '100 900') +
-        face('LG Clock', digits, 'U+0020-003A,U+00B0,U+2212', '100 900')
+    const CYR = 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'
+    const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215'
+
+    // два обычных начертания вместо одного переменного: на Samsung 2020-2021 годов у переменного шрифта буквы налезают друг на друга
+    return face('LG Onest', cyrillic, CYR, 400) + face('LG Onest', cyrillicBold, CYR, 600) +
+        face('LG Onest', latin, LAT, 400) + face('LG Onest', latinBold, LAT, 600) +
+        face('LG Clock', digits, 'U+0020-003A,U+00B0,U+2212', 400)
 }
 
 /** Каждый шаг отдельно: если одна часть не подошла к версии Lampa, остальные работают */
@@ -91,8 +97,15 @@ function start(){
 }
 
 function modern(){
-    // старше 2018 года — оставляем родной вид Lampa, он там быстрее
-    return Boolean(window.CSS && CSS.supports && CSS.supports('--a', '0'))
+    return Boolean(window.CSS && CSS.supports && CSS.supports('display', 'flex') && window.Promise && Element.prototype.closest)
+}
+
+/** Не молчим: иначе в списке расширение включено, а на экране ничего не меняется */
+function tooOld(){
+    let say = () => Lampa.Noty && Lampa.Noty.show('Liquid Glass не работает на этом телевизоре: браузер слишком старый')
+
+    if(window.appready) say()
+    else Lampa.Listener.follow('app', e => { if(e.type == 'ready') setTimeout(say, 3000) })
 }
 
 if(!window.liquid_glass_ready && window.Lampa && modern()){
@@ -111,3 +124,4 @@ if(!window.liquid_glass_ready && window.Lampa && modern()){
     if(window.appready) start()
     else Lampa.Listener.follow('app', e => { if(e.type == 'ready') start() })
 }
+else if(!window.liquid_glass_ready && window.Lampa) tooOld()

@@ -7,6 +7,22 @@ const { nodeResolve } = require('@rollup/plugin-node-resolve')
 const CleanCSS = require('clean-css')
 const { minify } = require('terser')
 
+/*
+ * Телевизоры до 2018 года не знают переменных CSS. Подставляем значения сразу,
+ * а оттенок кадра, который меняется на ходу, пишем дважды: обычным цветом и переменной.
+ */
+function flatten(css){
+    const vars = {}
+
+    css.replace(/(--[a-z-]+):([^;}]+)/g, (m, name, value) => { vars[name] = value })
+
+    return css.replace(/--[a-z-]+:[^;}]+;?/g, '').replace(/([{;])([a-z-]+:[^;{}]*var\(--[^;{}]*)/g, (m, start, rule) => {
+        const plain = rule.replace(/var\((--(?!ink)[a-z-]+)\)/g, (v, name) => vars[name])
+
+        return start + (plain.indexOf('var(--ink)') < 0 ? plain : plain.replace(/var\(--ink\)/g, vars['--ink']) + ';' + plain.replace(/var\(--ink\)/g, 'var(--ink,' + vars['--ink'] + ')'))
+    })
+}
+
 const assets = {
     name: 'assets',
     transform(code, id){
@@ -16,7 +32,7 @@ const assets = {
 
         if(out.errors.length) throw new Error(out.errors.join('\n'))
 
-        return { code: 'export default ' + JSON.stringify(out.styles), map: null }
+        return { code: 'export default ' + JSON.stringify(flatten(out.styles)), map: null }
     },
     load(id){
         if(!/\.woff2$/.test(id)) return null
