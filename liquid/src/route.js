@@ -87,6 +87,15 @@ function pulse(){
     ]).then(a => rate({ catalog: a[0], poster: a[1] }))
 }
 
+/** Все серверы картинок, которые знает Lampa. Первый — выбранный сейчас */
+export function servers(){
+    let now  = current()
+    let list = ['image.tmdb.org'].concat(mirrors())
+    let main = now.proxy ? now.host : list[0]
+
+    return [main].concat(list.filter(name => name != main))
+}
+
 function mirrors(){
     let list = ['imagetmdb.com', 'nl.imagetmdb.com', 'de.imagetmdb.com', 'pl.imagetmdb.com', 'lampa.byskaz.ru/tmdb/img']
 
@@ -107,7 +116,7 @@ function switchable(){
 
     Lampa.Storage.set('proxy_tmdb', true, true)
 
-    let out = Lampa.TMDB.image('t/p/w92/a.jpg').indexOf('//image.tmdb.org') < 0
+    let out = (Lampa.TMDB.image.lg_original || Lampa.TMDB.image)('t/p/w92/a.jpg').indexOf('//image.tmdb.org') < 0
 
     Lampa.Storage.set('proxy_tmdb', was, true)
 

@@ -1,4 +1,5 @@
 /* Заставка: кадры из фильмов, крупные часы, погода и факты */
+import { pull } from './pictures'
 import { opt, now, clock, dateLine, dom, esc, shuffle } from './env'
 import { details, titleInto, image, kind } from './details'
 import { movieFacts, cinemaFacts } from './facts'
@@ -109,16 +110,15 @@ export class Saver{
         if(!this.list.length) return
 
         let card = this.list[this.index++ % this.list.length]
-        let img  = new Image()
 
-        img.onload = () => {
+        pull(image(card.backdrop_path, 'w1280'), (img, from) => {
             if(this.dead) return
 
             this.view = this.view ? 0 : 1
 
             let pic = this.pics[this.view]
 
-            pic.style.backgroundImage = 'url("' + img.src + '")'
+            pic.style.backgroundImage = 'url("' + from + '")'
             pic.className = 'lg-saver__pic'
 
             void pic.offsetWidth
@@ -141,9 +141,7 @@ export class Saver{
 
                 setTimeout(() => !this.dead && film.classList.add('lg-show'), 700)
             })
-        }
-
-        img.src = image(card.backdrop_path, 'w1280')
+        })
     }
 
     render(){

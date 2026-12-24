@@ -6,6 +6,7 @@ const CLOUD = '<path d="M7 18.2a4.1 4.1 0 0 1-.5-8.2 5.6 5.6 0 0 1 10.8-.9 4.6 4
 const CLOUD_UP = '<path d="M7 14.8a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-.9 4.5 4.5 0 0 1 .3 8.9z"/>'
 
 export default {
+    more: svg('<circle cx="5.500" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18.500" cy="12" r="1.200"/>'),
     go: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 4.9v14.2c0 .9 1 1.5 1.8 1l11-7.1c.7-.5.7-1.5 0-2l-11-7.1c-.8-.5-1.8 0-1.8 1z"/></svg>',
     down: svg('<path d="M6 9.500l6 6 6-6"/>'),
     menu: svg('<path d="M4 6.5h16M4 12h16M4 17.5h10"/>'),

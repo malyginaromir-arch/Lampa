@@ -9,6 +9,7 @@ import { classic } from './env'
 import { setNight } from './sleep'
 import { showPhone, togglePhone } from './phone'
 import { tabs } from './tabs'
+import { menu } from './menu'
 
 const NAME = 'liquid_glass'
 
@@ -61,6 +62,7 @@ export function initSettings(){
     })
 
     param('tabs', 'trigger', true, 'Вкладки сверху', 'Продолжить, фильмы, сериалы, подборки и телевидение. Меню слева остаётся', { onChange: () => setTimeout(() => tabs(Lampa.Activity.active()), 0) })
+    param('shortmenu', 'trigger', true, 'Короткое меню', 'Слева только главное, остальное в пункте «Ещё». Аниме убрано. Выключите, чтобы вернуть все разделы', { onChange: () => setTimeout(menu, 0) })
     param('foryou', 'trigger', true, 'Советы на главной', '«Потому что вы смотрели…» и подборка под настроение', { onChange: reload })
     param('guide_now', 'button', '', 'Где что находится', 'Показать подсказку ещё раз', {
         onChange: () => {

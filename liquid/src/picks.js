@@ -1,4 +1,5 @@
 /* «Подборки» под настроение и ряды «Потому что вы смотрели…» */
+import { pull } from './pictures'
 import { opt, esc, weak, shuffle, now } from './env'
 import { kind, image } from './details'
 import icons from './icons'
@@ -78,7 +79,7 @@ function Component(){
 
                 used[film.id] = true
 
-                item.find('.lg-pick__pic').css('background-image', 'url("' + image(film.backdrop_path, weak() ? 'w300' : 'w780') + '")').addClass('lg-show')
+                pull(image(film.backdrop_path, weak() ? 'w300' : 'w780'), (img, from) => item.find('.lg-pick__pic').css('background-image', 'url("' + from + '")').addClass('lg-show'))
             })
         })
 
@@ -188,7 +189,6 @@ export function initPicks(){
     Lampa.Component.add('lg_picks', Component)
 
     let button = Lampa.Menu.addButton(icons.picks, 'Подборки', () => Lampa.Activity.push({ url: '', title: 'Подборки', component: 'lg_picks', page: 1 }))
-    let near   = $('.menu .menu__item[data-action="tv"]')
 
-    if(near.length && !Lampa.Storage.get('menu_sort', '[]').length) near.after(button)
+    button.attr('data-action', 'lg_picks')
 }

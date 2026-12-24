@@ -946,3 +946,31 @@ body:not(.lg) .head .lg-glass, body:not(.lg) .lg-side, body:not(.lg) .lg-chip,
 body:not(.lg) .player-panel__body > .lg-glass, body:not(.lg) .lg-corner{ display: none; }
 body:not(.lg) .head__action > .lg-ico{ width: 100%; height: 100%; }
 body:not(.lg) .player-panel__lg .lg-ico{ width: 1.5em; height: 1.5em; }
+
+/* ——— Название на карточке, пока нет обложки ——— */
+.lg-name{ display: none; }
+.lg .lg-bare .card__img{ opacity: 0; }
+.lg .card__img-broken{ display: none; }
+.lg .lg-bare .card__view{ background: #26282d; border-radius: .9em; }
+.lg .card__view > .lg-name{ position: absolute; left: 0; right: 0; bottom: 0; top: 0; padding: 2.8em .9em 1em; flex-direction: column; justify-content: flex-end; overflow: hidden; pointer-events: none; }
+.lg .lg-bare .card__view > .lg-name{ display: flex; }
+.lg .card--wide .card__view > .lg-name, .lg .card--collection .card__view > .lg-name{ display: none; }
+.lg-name b{ font-size: 1.3em; line-height: 1.22; font-weight: 600; max-height: 6.1em; overflow: hidden; word-wrap: break-word; }
+.lg-name span{ font-size: 1em; margin-top: .45em; opacity: .65; }
+
+/* ——— Служебные точки Lampa в шапке: что с CUB, написано словами в быстром меню ——— */
+.lg .head__markers{ display: none; }
+
+/* ——— Короткое меню ——— */
+.lg-shortmenu .menu .menu__item.lg-menu-off{ display: none; }
+body:not(.lg-shortmenu) .menu .menu__item[data-action="lg_more"]{ display: none; }
+.lg-shortmenu .menu .menu__case:first-child .menu__list{ display: flex; flex-direction: column; }
+.lg-shortmenu .menu .menu__case:last-child, .lg-shortmenu .menu .menu__case:last-child + .menu__split, .lg-shortmenu .menu .menu__split ~ .menu__split{ display: none; }
+
+/* ——— Телевидение: состояние канала словами ——— */
+.lg-tv__item > div{ flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+.lg-tv__item b{ font-weight: inherit; }
+.lg-tv__item span{ font-size: .72em; margin-top: .3em; opacity: .7; }
+.lg-tv__item span:empty{ display: none; }
+.lg-tv__item--off > div{ opacity: .5; }
+.lg-tv__item--off.focus > div{ opacity: 1; }

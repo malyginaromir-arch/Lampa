@@ -1,7 +1,8 @@
 /* Сцена: кадр фильма во весь экран позади интерфейса */
 import { dom, kino, look, classic } from './env'
+import { pull } from './pictures'
 
-let html, slots, view = 0, current = '', timer
+let html, slots, view = 0, current = '', timer, hush, cancel
 let tone = {}
 
 export function initStage(){
@@ -49,15 +50,31 @@ function ink(img, src){
     html.style.setProperty('--ink', look() == 'gtv' ? '15,16,19' : kino() ? '0,0,0' : tone[src])
 }
 
-export function stage(src, wait){
-    clearTimeout(timer)
+/** Убрать прошлый кадр: лучше ровный фон, чем кадр другого фильма */
+function empty(){
+    slots[0].classList.remove('lg-stage__pic--on')
+    slots[1].classList.remove('lg-stage__pic--on')
+}
 
+export function stage(src, wait){
     if(!html || classic()) return
+
+    // тот же кадр уже грузится: не прерываем
+    if(src == current && src) return
+
+    clearTimeout(timer)
+    clearTimeout(hush)
+
+    if(cancel) cancel()
+
+    cancel = null
 
     if(!src){
         html.classList.remove('lg-stage--on')
         document.body.classList.remove('lg-staged')
         current = ''
+
+        empty()
 
         return
     }
@@ -65,30 +82,27 @@ export function stage(src, wait){
     html.classList.add('lg-stage--on')
     document.body.classList.add('lg-staged')
 
-    if(src == current) return
-
     current = src
 
+    // у фильма нет кадра
+    if(src == 'none') return empty()
+
     timer = setTimeout(() => {
-        let img = new Image()
+        hush = setTimeout(empty, 450)
 
-        img.crossOrigin = 'anonymous'
-
-        let put = () => {
+        cancel = pull(src, (img, from) => {
             if(src != current) return
+
+            clearTimeout(hush)
 
             view = view ? 0 : 1
 
-            slots[view].style.backgroundImage = 'url("' + src + '")'
+            slots[view].style.backgroundImage = 'url("' + from + '")'
             slots[view].classList.add('lg-stage__pic--on')
             slots[view ? 0 : 1].classList.remove('lg-stage__pic--on')
 
             ink(img, src)
-        }
-
-        img.onload  = put
-        img.onerror = () => {}
-        img.src     = src
+        }, empty, !kino())
     }, wait || 0)
 }
 

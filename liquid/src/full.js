@@ -37,7 +37,7 @@ function decorate(object, movie){
     goButton(start, movie)
 
     if(isTv() && !classic()){
-        object.lg_stage = image(movie.backdrop_path || (object.card && object.card.backdrop_path), frameSize())
+        object.lg_stage = image(movie.backdrop_path || (object.card && object.card.backdrop_path), frameSize()) || 'none'
 
         if(Lampa.Activity.active() === object) fullStart(object)
     }

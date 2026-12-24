@@ -1,5 +1,7 @@
 /* Подробности фильма из TMDB: логотип, хронометраж, сборы, актёры. Идут через ту же настройку прокси, что и Lampa */
 
+import { pull } from './pictures'
+
 let network = null
 let memory  = {}
 let order   = []
@@ -116,18 +118,14 @@ export function titleInto(box, info, card){
 
     if(!info || !info.lg_logo) return
 
-    let img = new Image()
-
-    img.className = 'lg-title__logo'
-    img.alt       = title
-
-    img.onload = () => {
+    pull(image(info.lg_logo, 'w500'), img => {
         if(text.parentNode !== box) return
+
+        img.className = 'lg-title__logo'
+        img.alt       = title
 
         box.innerHTML = ''
         box.classList.add('lg-title--logo')
         box.appendChild(img)
-    }
-
-    img.src = image(info.lg_logo, 'w500')
+    })
 }

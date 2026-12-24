@@ -3,7 +3,7 @@
  * Долго стоит — подключается заново с того же места. Стоит часто — снижает качество.
  */
 import { opt } from './env'
-import { spare } from './tv'
+import { retune } from './tv'
 import { stalled } from './route'
 import { store, ahead } from './quick'
 
@@ -85,16 +85,7 @@ function rescue(){
     quiet = 15
     still = 0
 
-    if(data.iptv){
-        let channel = Lampa.PlayerIPTV.select() || {}
-        let next    = spare(data.lg_url || channel.url)
-
-        if(!next) return told ? null : (told = true, say('Канал сейчас не отвечает. Попробуйте другой'))
-
-        data.lg_url = next
-
-        return reopen('', next)
-    }
+    if(data.iptv) return retune()
 
     tries = tries.filter(t => Date.now() - t < 600000)
 
@@ -169,6 +160,9 @@ function tick(){
 
     if(quiet && quiet--) return
 
+    // пока канал не заработал, адреса перебирает само телевидение
+    if(!place && (Lampa.Player.playdata() || {}).iptv) return
+
     still++
 
     if(still == 3 && place && !counted){
@@ -202,13 +196,7 @@ export function initGuard(){
         quiet = 8
     })
 
-    Lampa.PlayerIPTV.listener.follow('play', () => {
-        let data = Lampa.Player.playdata()
-
-        if(data) delete data.lg_url
-
-        reset()
-    })
+    Lampa.PlayerIPTV.listener.follow('play', reset)
 
     Lampa.PlayerVideo.listener.follow('error', e => {
         let data = Lampa.Player.playdata() || {}
@@ -218,7 +206,7 @@ export function initGuard(){
         // у источника есть свой запасной путь — не мешаем
         if(data.url_reserve || data.error) return
 
-        if(data.iptv || place) setTimeout(() => {
+        if(place) setTimeout(() => {
             let v = video()
 
             if(Lampa.Player.opened() && Lampa.Player.playdata() === data && !(v && !v.paused && v.currentTime > last)) rescue()

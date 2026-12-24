@@ -29,6 +29,10 @@ import { initPicks, pickRows } from './picks'
 import { initQuick } from './quick'
 import { initPhone } from './phone'
 import { initGuide } from './guide'
+import { initPictures } from './pictures'
+import { initMenu } from './menu'
+import { initCursor } from './cursor'
+import { initPlugins } from './plugins'
 
 function fonts(){
     let face = (name, src, range, weight) => '@font-face{font-family:"' + name + '";font-display:swap;font-weight:' + weight + ';src:url(' + src + ') format("woff2");unicode-range:' + range + '}'
@@ -91,6 +95,7 @@ function start(){
     document.head.appendChild(style)
 
     step('glass',    initGlass)
+    step('pictures', initPictures)
     step('stage',    initStage)
     step('weather',  initWeather)
     step('sleep',    initSleep)
@@ -108,12 +113,14 @@ function start(){
     step('route',    initRoute)
     step('picks',    initPicks)
     step('tv',       initTv)
+    step('menu',     initMenu)
     step('go',       initGo)
     step('tabs',     initTabs)
     step('quick',    initQuick)
     step('phone',    initPhone)
     step('guide',    initGuide)
     step('guard',    initGuard)
+    step('cursor',   initCursor)
     step('speed',    watchSpeed)
 
     Lampa.Listener.follow('activity', e => {
@@ -150,6 +157,7 @@ if(!window.liquid_glass_ready && window.Lampa && modern()){
     }
 
     step('settings', initSettings)
+    step('plugins', initPlugins)
     step('row', goRow)
     step('rows', pickRows)
 

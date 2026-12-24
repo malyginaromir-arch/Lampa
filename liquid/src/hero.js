@@ -1,7 +1,8 @@
 /* Главная и каталоги: над рядами — крупная витрина того, что сейчас в фокусе */
-import { opt, isTv, classic, weak, dom, esc, human, timer as stamp, clock, now, clean } from './env'
+import { opt, isTv, classic, kino, weak, dom, esc, human, timer as stamp, clock, now, clean } from './env'
 import { details, runtime, titleInto, image, kind } from './details'
 import { stage, stageMode } from './stage'
+import { pull } from './pictures'
 import { icon } from './ui'
 import { progress, unfinished } from './resume'
 import { planFor } from './go'
@@ -117,15 +118,10 @@ function ahead(elem){
     if(!card || !card.id || card.profile_path || card.gender || weak()) return
 
     details(card, info => {
-        if(card.backdrop_path){
-            let img = new Image()
+        // тот же режим, что и у сцены, иначе браузер скачает кадр второй раз
+        if(card.backdrop_path) pull(image(card.backdrop_path, frameSize()), null, null, !kino())
 
-            // тот же режим, что и у сцены, иначе браузер скачает кадр второй раз
-            img.crossOrigin = 'anonymous'
-            img.src         = image(card.backdrop_path, frameSize())
-        }
-
-        if(info && info.lg_logo) new Image().src = image(info.lg_logo, 'w500')
+        if(info && info.lg_logo) pull(image(info.lg_logo, 'w500'))
     })
 }
 
@@ -147,11 +143,9 @@ function show(card, elem){
 
     clearTimeout(timer)
 
-    if(card.backdrop_path){
-        object.lg_stage = image(card.backdrop_path, frameSize())
+    object.lg_stage = card.backdrop_path ? image(card.backdrop_path, frameSize()) : 'none'
 
-        stage(object.lg_stage, 220)
-    }
+    stage(object.lg_stage, 220)
 
     let first = !hero.lg_filled
 
