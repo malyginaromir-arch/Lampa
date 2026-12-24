@@ -5,6 +5,7 @@
  *   lite — то же стекло без размытия, для слабых телевизоров
  */
 import { opt, kino, look, classic } from './env'
+import { hintLight } from './light'
 
 const BLUR = 'backdrop-filter'
 
@@ -213,7 +214,7 @@ export function watchSpeed(){
     let running = false
 
     let sample = () => {
-        if(running || mode == 'lite' || opt('glass') != 'auto' || Lampa.Player.opened()) return
+        if(running || Lampa.Player.opened()) return
 
         running = true
 
@@ -238,7 +239,11 @@ export function watchSpeed(){
 
             frames = []
 
-            if(median > 40){
+            if(median <= 40) return
+
+            // стекло упрощать уже некуда
+            if(mode == 'lite' || opt('glass') != 'auto') hintLight()
+            else{
                 Lampa.Storage.set('lg_slow', 'true')
 
                 applyMode()

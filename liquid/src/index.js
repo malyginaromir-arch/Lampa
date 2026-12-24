@@ -32,6 +32,9 @@ import { initGuide } from './guide'
 import { initPictures } from './pictures'
 import { initMenu } from './menu'
 import { initYear } from './year'
+import { initLight } from './light'
+import { initDevice } from './device'
+import { initRemote } from './remote'
 import { initSubscription } from './subscription'
 import { initCursor } from './cursor'
 import { initPlugins } from './plugins'
@@ -122,6 +125,9 @@ function start(){
     step('tabs',     initTabs)
     step('quick',    initQuick)
     step('phone',    initPhone)
+    step('light',    initLight)
+    step('device',   initDevice)
+    step('remote',   initRemote)
     step('guide',    initGuide)
     step('guard',    initGuard)
     step('cursor',   initCursor)

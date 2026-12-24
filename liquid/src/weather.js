@@ -145,7 +145,7 @@ export function refresh(force){
             try{
                 data = parse(r, place)
 
-                Lampa.Storage.set('lg_weather', data)
+                Lampa.Storage.set('lg_weather_data', data)
 
                 emit()
             }
@@ -172,7 +172,7 @@ export function onWeather(fn){
 }
 
 export function initWeather(){
-    let saved = Lampa.Storage.get('lg_weather', '{}')
+    let saved = Lampa.Storage.get('lg_weather_data', '{}')
 
     if(opt('weather') && saved && saved.time && saved.query === (opt('city') || '').trim()) data = saved
 

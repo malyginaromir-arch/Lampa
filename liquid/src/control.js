@@ -1,5 +1,5 @@
 /* Быстрое меню. Дома: продолжить, телефон, погода, подписка. Поверх фильма: звук, субтитры, качество, запас загрузки, таймер сна */
-import { opt, now, clock, dateLine, dom, esc, plural, shuffle } from './env'
+import { opt, isTv, now, clock, dateLine, dom, esc, plural, shuffle } from './env'
 import { weather, onWeather, refresh } from './weather'
 import { newYearLine } from './season'
 import { showRoute, routeText, onRoute } from './route'
@@ -10,6 +10,8 @@ import { showPhone, phoneReady } from './phone'
 import { glass, refreshLens } from './glass'
 import { kind } from './details'
 import { icon } from './ui'
+import { light } from './light'
+import { showDevice } from './device'
 import { subscription, renew } from './subscription'
 
 let html, opened = false, back = 'content', ticker, last
@@ -46,6 +48,7 @@ function build(){
                 ${tile('net', 'net', 'Связь')}
                 ${tile('random', 'dice', 'Что посмотреть')}
                 ${tile('youtube', 'play', 'YouTube')}
+                ${tile('device', 'screen', 'Телевизор')}
             </div>
         </div>
     </div>`)
@@ -115,6 +118,7 @@ function draw(){
     value('youtube', 'Открыть на экране', false)
     value('random', 'Выбрать наугад', false)
 
+    value('device', light() ? 'Облегчён' : 'Если подвисает', false)
     value('phone', 'Поиск без пульта', false)
 
     let film  = Lampa.Player.opened()
@@ -140,6 +144,7 @@ function draw(){
     }
 
     html.querySelector('.lg-tile--phone').classList.toggle('hide', film || !phoneReady())
+    html.querySelector('.lg-tile--device').classList.toggle('hide', film || !isTv())
     html.querySelector('.lg-tile--net').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--random').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--youtube').classList.toggle('hide', Lampa.Player.opened() || Lampa.Platform.is('android'))
@@ -190,6 +195,11 @@ function run(name){
         close()
 
         youtube()
+    }
+    if(name == 'device'){
+        close()
+
+        showDevice()
     }
     if(name == 'weather') refresh(true)
     if(name == 'random') random()

@@ -30,7 +30,7 @@ function year(card){
 }
 
 function book(){
-    let all = Lampa.Storage.get('lg_rates', '{}')
+    let all = Lampa.Storage.get('lg_rates_data', '{}')
 
     return all && typeof all == 'object' ? all : {}
 }
@@ -44,7 +44,7 @@ function write(key, data){
     data.t   = Date.now()
     all[key] = data
 
-    Lampa.Storage.set('lg_rates', all, true)
+    Lampa.Storage.set('lg_rates_data', all, true)
 }
 
 /** Что уже известно, без запросов */

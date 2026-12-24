@@ -794,6 +794,7 @@ body.lg--kino:not(.lg-staged) .background{ opacity: 0; }
 .lg-go .card__promo-title{ font-size: 1.15em; font-weight: 600; }
 .lg-go .card__promo-text{ font-size: 1em; opacity: .9; margin-top: .3em; }
 .lg-go .card__promo{ padding-bottom: 1.4em; }
+.lg .lg-go .card__type, .lg-go .card__type{ left: auto; right: .6em; }
 .lg-go__bar{ position: absolute; left: 1em; right: 1em; bottom: .75em; height: .32em; border-radius: 1em; background: rgba(255,255,255,.32); overflow: hidden; }
 .lg-go__bar > div{ height: 100%; border-radius: 1em; background: #fff; }
 .lg-go__play{ position: absolute; top: .8em; left: .8em; width: 2.6em; height: 2.6em; border-radius: 50%; background: rgba(12,14,17,.7); color: #fff; }
@@ -1064,3 +1065,9 @@ body:not(.lg-shortmenu) .menu .menu__item[data-action="lg_more"]{ display: none;
 .lg-control__panel::-webkit-scrollbar{ width: 0; }
 .lg-control--low .lg-control__panel{ background: #1f2125; }
 .lg-control--low .lg-control__panel > .lg-glass, .lg-control--low .lg-tile--weather .lg-hours{ display: none; }
+
+/* ——— Облегчить систему и «Телевизор» ——— */
+.lg-light p{ margin: 0 0 .9em; line-height: 1.45; }
+.lg-light p:last-child{ margin-bottom: 0; }
+.lg-light b{ font-weight: 600; }
+.lg-device{ font-size: 1.15em; padding-bottom: .6em; color: rgba(255,255,255,.76); }

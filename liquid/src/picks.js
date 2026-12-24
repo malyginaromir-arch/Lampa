@@ -11,12 +11,15 @@ const MOODS = [
     { id: 'two', title: 'На вечер вдвоём', text: 'Романтика и лёгкие истории', url: 'discover/movie?with_genres=10749' + GOOD },
     { id: 'kids', title: 'С детьми', text: 'Семейное кино и мультфильмы', url: 'discover/movie?with_genres=10751,16' + GOOD },
     { id: 'short', title: 'До полутора часов', text: 'Когда завтра рано вставать', url: 'discover/movie?with_runtime.gte=60&with_runtime.lte=92' + GOOD },
-    { id: 'fear', title: 'Пощекотать нервы', text: 'Триллеры и ужасы', url: 'discover/movie?with_genres=53,27' + GOOD },
+    { id: 'disaster', title: 'Катастрофы', text: 'Стихия, крушения и конец света', url: 'discover/movie?with_keywords=10617|5096|189411&without_genres=16,35,10752&vote_count.gte=150&vote_average.gte=5.7&sort_by=popularity.desc' },
+    { id: 'horror', title: 'Ужастики', text: 'Когда хочется бояться', url: 'discover/movie?with_genres=27&without_genres=16&vote_count.gte=400&vote_average.gte=6.2&sort_by=popularity.desc' },
+    { id: 'fear', title: 'Пощекотать нервы', text: 'Триллеры', url: 'discover/movie?with_genres=53&without_genres=27,16' + GOOD },
     { id: 'drive', title: 'Дух захватывает', text: 'Боевики и приключения', url: 'discover/movie?with_genres=28,12' + GOOD },
     { id: 'space', title: 'Другие миры', text: 'Фантастика', url: 'discover/movie?with_genres=878' + GOOD },
     { id: 'true', title: 'Как это было', text: 'История и биографии', url: 'discover/movie?with_genres=36' + GOOD },
     { id: 'rus', title: 'Наше кино', text: 'Российские и советские фильмы', url: 'discover/movie?with_original_language=ru&vote_count.gte=30&vote_average.gte=6.5&sort_by=popularity.desc' },
     { id: 'mini', title: 'Сериал на выходные', text: 'Короткие: один сезон — и всё', url: 'discover/tv?with_type=2&vote_count.gte=150&vote_average.gte=7.2&sort_by=popularity.desc' },
+    { id: 'horrortv', title: 'Страшные сериалы', text: 'Мистика и ужасы', url: 'discover/tv?with_keywords=315058|8087&without_genres=16&vote_count.gte=150&vote_average.gte=7&sort_by=popularity.desc' },
     { id: 'crime', title: 'Кто убийца?', text: 'Детективные сериалы', url: 'discover/tv?with_genres=9648&vote_count.gte=150&vote_average.gte=7&sort_by=popularity.desc' },
     { id: 'best', title: 'Проверено временем', text: 'Самые высокие оценки', url: 'discover/movie?vote_count.gte=8000&vote_average.gte=8&sort_by=vote_average.desc' }
 ]
@@ -27,7 +30,7 @@ function moods(){
     let d = now()
     let holiday = d.getMonth() == 11 || (d.getMonth() == 0 && d.getDate() < 15)
 
-    return (holiday ? [HOLIDAY] : []).concat(MOODS).slice(0, 12)
+    return (holiday ? [HOLIDAY] : []).concat(MOODS)
 }
 
 function load(url, done){

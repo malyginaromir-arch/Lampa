@@ -11,6 +11,8 @@ import { setNight } from './sleep'
 import { showPhone, togglePhone } from './phone'
 import { tabs } from './tabs'
 import { menu } from './menu'
+import { light, askLight } from './light'
+import { showDevice } from './device'
 
 const NAME = 'liquid_glass'
 
@@ -33,10 +35,32 @@ function heading(title){
     Lampa.SettingsApi.addParam({ component: NAME, param: { name: 'lg_t_' + title, type: 'title' }, field: { name: title } })
 }
 
+/** Раньше погода и оценки хранились под тем же именем, что и их выключатели: разводим, чтобы выключатель помнил выбор */
+function untangle(){
+    ;['lg_weather', 'lg_rates'].forEach(name => {
+        let value = localStorage.getItem(name)
+
+        if(!value || value.charAt(0) != '{') return
+
+        localStorage.removeItem(name)
+
+        try{
+            localStorage.setItem(name + '_data', value)
+        }
+        catch(e){}
+    })
+}
+
 export function initSettings(){
+    untangle()
+
     Lampa.SettingsApi.addComponent({ component: NAME, name: 'Liquid Glass', icon: icons.drop })
 
     let reload = () => Lampa.Noty.show('Применится после перезапуска Lampa')
+
+    heading('Если телевизор подвисает')
+    param('light_now', 'button', '', light() ? 'Вернуть как было' : 'Облегчить систему', light() ? 'Сейчас включён облегчённый режим. Вернутся все прежние настройки' : 'Уберёт временные файлы и всё необязательное. Фильмы, сериалы, закладки и анимации останутся. Можно вернуть', { onChange: askLight })
+    param('device_now', 'button', '', 'Телевизор', 'Что он умеет, кнопки пульта, клавиатура, приложения', { onChange: showDevice })
 
     heading('Вид')
     param('style', 'select', 'gtv', 'Оформление', 'Привычный вид — обычная Lampa без изменений, но с кнопкой «Продолжить», оценками и удобствами в плеере', {

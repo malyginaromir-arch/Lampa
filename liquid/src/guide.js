@@ -11,7 +11,11 @@ export function setStyle(name){
     Lampa.Storage.set('lg_style', name)
 
     // обычный вид Lampa собирается только при запуске
-    setTimeout(() => window.location.reload(), 300)
+    setTimeout(() => {
+        localStorage.setItem('lg_boot', 0)
+
+        window.location.reload()
+    }, 300)
 }
 
 export function guide(){
