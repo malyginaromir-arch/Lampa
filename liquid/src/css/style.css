@@ -1055,3 +1055,12 @@ body:not(.lg-shortmenu) .menu .menu__item[data-action="lg_more"]{ display: none;
     .lg-greet__buttons{ flex-wrap: wrap; }
     .lg-greet__buttons .lg-greet__button{ margin-bottom: .6em; }
 }
+
+/* ——— Подписка в быстром меню ——— */
+.lg-tile--cub{ margin-bottom: .7em; }
+.lg-tile--cub .lg-tile__body{ padding-right: .8em; }
+.lg-tile__badge--soon{ background: #ff8a65; color: #2b0d00; }
+.lg-control__panel{ max-height: calc(100vh - 2.2em); overflow-y: auto; box-sizing: border-box; }
+.lg-control__panel::-webkit-scrollbar{ width: 0; }
+.lg-control--low .lg-control__panel{ background: #1f2125; }
+.lg-control--low .lg-control__panel > .lg-glass, .lg-control--low .lg-tile--weather .lg-hours{ display: none; }

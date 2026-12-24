@@ -10,6 +10,7 @@ import { showPhone, phoneReady } from './phone'
 import { glass, refreshLens } from './glass'
 import { kind } from './details'
 import { icon } from './ui'
+import { subscription, renew } from './subscription'
 
 let html, opened = false, back = 'content', ticker, last
 
@@ -24,6 +25,11 @@ function build(){
             <div class="lg-control__head">
                 <div><div class="lg-control__date"></div><div class="lg-clock"></div></div>
                 <div class="lg-control__ends"></div>
+            </div>
+            <div class="lg-tile lg-tile--cub selector" data-name="cub">
+                <div class="lg-tile__face"></div>
+                <div class="lg-tile__body"><div class="lg-tile__title"></div><div class="lg-tile__value"></div></div>
+                <div class="lg-tile__badge"></div>
             </div>
             <div class="lg-tile lg-tile--weather selector" data-name="weather"><div class="lg-control__weather"></div></div>
             <div class="lg-tile lg-tile--go selector" data-name="go"><div class="lg-tile__ico">${icon('go')}</div><div class="lg-tile__body"><div class="lg-tile__title"></div><div class="lg-tile__value"></div></div></div>
@@ -41,11 +47,6 @@ function build(){
                 ${tile('random', 'dice', 'Что посмотреть')}
                 ${tile('youtube', 'play', 'YouTube')}
             </div>
-            <div class="lg-tile lg-tile--cub selector" data-name="cub">
-                <div class="lg-tile__face"></div>
-                <div class="lg-tile__body"><div class="lg-tile__title"></div><div class="lg-tile__value"></div></div>
-                <div class="lg-tile__badge"></div>
-            </div>
         </div>
     </div>`)
 
@@ -57,7 +58,14 @@ function build(){
 
     for(let i = 0; i < tiles.length; i++){
         tiles[i].addEventListener('hover:enter', () => run(tiles[i].getAttribute('data-name')))
-        tiles[i].addEventListener('hover:focus', () => { last = tiles[i] })
+        tiles[i].addEventListener('hover:focus', () => {
+            last = tiles[i]
+
+            // на невысоком экране меню длиннее, чем помещается
+            let panel = html.querySelector('.lg-control__panel')
+
+            if(panel.scrollHeight > panel.clientHeight + 4) panel.scrollTop = Math.max(0, tiles[i].getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - panel.clientHeight / 2)
+        })
     }
 
     onWeather(drawWeather)
@@ -132,7 +140,6 @@ function draw(){
     }
 
     html.querySelector('.lg-tile--phone').classList.toggle('hide', film || !phoneReady())
-    html.querySelector('.lg-tile--cub').classList.toggle('hide', film)
     html.querySelector('.lg-tile--net').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--random').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--youtube').classList.toggle('hide', Lampa.Player.opened() || Lampa.Platform.is('android'))
@@ -140,23 +147,23 @@ function draw(){
     account()
 }
 
-/** Статус подписки берём там же, где его берёт сама Lampa */
+/** Подписка CUB стоит первой, чтобы срок было видно сразу */
 function account(){
     let box    = html.querySelector('.lg-tile--cub')
-    let permit = Lampa.Account.Permit || {}
-    let signed = Boolean(permit.token)
-    let days   = Lampa.Account.hasPremium()
+    let plan   = subscription()
     let face   = document.querySelector('.head .open--profile img')
     let online = Boolean(document.querySelector('.head .item--socket.status--live'))
+    let name   = plan.signed && Lampa.Account.Permit.profile && Lampa.Account.Permit.profile.name
 
-    box.querySelector('.lg-tile__face').innerHTML    = signed && face ? '<img src="' + esc(face.src) + '">' : icon('person')
-    box.querySelector('.lg-tile__title').textContent = signed ? (permit.profile && permit.profile.name) || 'Профиль CUB' : 'Аккаунт CUB'
-    box.querySelector('.lg-tile__value').innerHTML   = signed ? '<i class="lg-dot' + (online ? ' lg-dot--on' : '') + '"></i>' + (online ? 'Синхронизация работает' : 'Нет связи с CUB') : 'Войти в аккаунт'
+    box.querySelector('.lg-tile__face').innerHTML    = plan.signed && face ? '<img src="' + esc(face.src) + '">' : icon('person')
+    box.querySelector('.lg-tile__title').textContent = plan.title
+    box.querySelector('.lg-tile__value').textContent = plan.text || [name, online ? 'синхронизация работает' : 'нет связи с CUB'].filter(a => a).join(', ')
 
     let badge = box.querySelector('.lg-tile__badge')
 
-    badge.classList.toggle('hide', !days)
-    badge.textContent = days ? 'Premium, ' + days + ' ' + plural(days, 'день', 'дня', 'дней') : ''
+    badge.classList.toggle('hide', !plan.badge)
+    badge.classList.toggle('lg-tile__badge--soon', Boolean(plan.soon))
+    badge.textContent = plan.badge || ''
 }
 
 function run(name){
@@ -187,7 +194,10 @@ function run(name){
     if(name == 'weather') refresh(true)
     if(name == 'random') random()
     if(name == 'cub'){
-        if(Lampa.Player.opened()) return
+        // поверх фильма настройки не открыть, поэтому говорим словами
+        if(Lampa.Player.opened()) return Lampa.Noty.show(subscription().title)
+
+        if(subscription().unknown) return renew(true)
 
         close()
 
@@ -259,11 +269,19 @@ export function open(){
     back   = Lampa.Controller.enabled().name
 
     refresh()
+    renew()
     draw()
     drawWeather()
 
     document.body.appendChild(html)
     document.body.classList.add('lg-control--open')
+
+    // не помещается по высоте: прогноз по часам убираем, остальное прокручивается
+    let panel = html.querySelector('.lg-control__panel')
+
+    html.classList.remove('lg-control--low')
+    html.classList.toggle('lg-control--low', panel.scrollHeight > panel.clientHeight + 4)
+    panel.scrollTop = 0
 
     setTimeout(() => {
         html.classList.add('lg-control--show')

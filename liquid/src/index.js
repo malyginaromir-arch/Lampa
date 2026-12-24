@@ -32,6 +32,7 @@ import { initGuide } from './guide'
 import { initPictures } from './pictures'
 import { initMenu } from './menu'
 import { initYear } from './year'
+import { initSubscription } from './subscription'
 import { initCursor } from './cursor'
 import { initPlugins } from './plugins'
 
@@ -115,6 +116,7 @@ function start(){
     step('picks',    initPicks)
     step('tv',       initTv)
     step('year',     initYear)
+    step('subscription', initSubscription)
     step('menu',     initMenu)
     step('go',       initGo)
     step('tabs',     initTabs)
