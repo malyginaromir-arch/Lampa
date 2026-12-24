@@ -974,3 +974,84 @@ body:not(.lg-shortmenu) .menu .menu__item[data-action="lg_more"]{ display: none;
 .lg-tv__item span:empty{ display: none; }
 .lg-tv__item--off > div{ opacity: .5; }
 .lg-tv__item--off.focus > div{ opacity: 1; }
+
+/* ——— Общая оценка: десять значков ——— */
+.lg-score{ display: flex; align-items: center; white-space: nowrap; font-size: 1.05em; }
+.lg-score b{ font-size: 1.2em; font-weight: 700; color: #fff; margin: 0 .7em; }
+.lg-score span:last-child{ font-weight: 600; color: rgba(255,255,255,.88); }
+.lg-ten{ position: relative; display: block; width: 14em; height: 1.4em; flex-shrink: 0; }
+.lg-ten i{ position: absolute; top: 0; left: 0; bottom: 0; width: 100%; background-size: 1.4em 1.4em; background-repeat: repeat-x; background-position: 0 50%; }
+.lg-hero__score{ height: 1.7em; margin-top: .85em; }
+.lg-hero__score:empty{ display: none; }
+.lg-hero__score + .lg-hero__marks{ margin-top: .55em; }
+.lg-hero .lg-title__logo{ max-height: 5em; }
+.lg-hero .lg-title__text{ font-size: 2.9em; }
+.lg-hero .lg-title__text--long{ font-size: 2.4em; }
+.lg-score--full{ font-size: 1.2em; margin: 0 0 1em; }
+.lg-score--big{ font-size: 1.7em; margin-top: 1em; }
+.lg-greet__buttons{ display: flex; margin-top: 1.7em; }
+.lg-greet__buttons .lg-greet__button{ margin: 0 .8em 0 0; white-space: nowrap; }
+
+/* ——— Итоги года ——— */
+.lg-year{ position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 118; background: #0c0d10; opacity: 0; transition: opacity .35s; overflow: hidden; }
+.lg-year--show{ opacity: 1; }
+.lg-year__pic, .lg-year__shade, .lg-year__tap{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.lg-year__pic{ left: 30%; background-size: cover; background-position: 50% 20%; opacity: 0; transition: opacity .6s; }
+.lg-year__pic.lg-show{ opacity: .85; }
+.lg-year__shade{ background: linear-gradient(to right, #0c0d10 32%, rgba(12,13,16,.82) 55%, rgba(12,13,16,.25)), linear-gradient(to top, #0c0d10, rgba(12,13,16,0) 45%); }
+.lg-year__steps{ position: absolute; top: 2.4em; left: 5em; right: 5em; display: flex; }
+.lg-year__steps i{ flex: 1; height: .28em; border-radius: .2em; margin-right: .5em; background: rgba(255,255,255,.22); }
+.lg-year__steps i.lg-on{ background: #fff; }
+.lg-year__body{ position: absolute; left: 5em; top: 0; bottom: 0; width: 46em; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; opacity: 0; transform: translate3d(0,1.2em,0); }
+.lg-year__body:only-of-type, .lg-year__body--in{ opacity: 1; transform: none; transition: opacity .4s, transform .5s; }
+.lg-year__small{ font-size: 1.7em; font-weight: 600; color: rgba(255,255,255,.72); }
+.lg-year__number{ font-family: "LG Clock", "LG Onest", sans-serif; font-size: 15em; line-height: .9; margin: .12em 0 .1em; }
+.lg-year__title{ font-size: 3.8em; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; margin-top: .3em; }
+.lg-year__text{ font-size: 1.6em; line-height: 1.45; color: rgba(255,255,255,.82); margin-top: 1.1em; }
+.lg-year__text:empty{ display: none; }
+.lg-year__note{ font-size: 1.1em; color: rgba(255,255,255,.6); margin-top: 1.6em; }
+.lg-year__row{ display: flex; }
+.lg-year__big{ margin: 1.2em 4em 0 0; }
+.lg-year__big b{ display: block; font-family: "LG Clock", "LG Onest", sans-serif; font-weight: 400; font-size: 10em; line-height: .9; }
+.lg-year__big span{ display: block; font-size: 2em; font-weight: 600; margin-top: .4em; }
+.lg-year__list{ width: 100%; margin-top: 1.8em; }
+.lg-year__list > div{ display: flex; align-items: center; padding: .7em 0; font-size: 1.5em; }
+.lg-year__list i{ width: 1.6em; font-style: normal; color: rgba(255,255,255,.55); flex-shrink: 0; }
+.lg-year__list b{ flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 1em; }
+.lg-year__list span{ font-size: .85em; color: rgba(255,255,255,.72); white-space: nowrap; }
+.lg-year__list > div:first-child b{ font-size: 1.35em; }
+.lg-year__bars{ width: 100%; margin-top: 2em; }
+.lg-year__bar{ display: flex; align-items: center; margin-bottom: 1.3em; }
+.lg-year__bar span{ width: 8em; font-size: 1.5em; font-weight: 600; flex-shrink: 0; }
+.lg-year__bar > div{ flex: 1; height: 1.2em; }
+.lg-year__bar i{ display: block; height: 100%; border-radius: 0 .3em .3em 0; background: rgba(255,255,255,.34); }
+.lg-year__bar b{ width: 2em; font-size: 1.5em; text-align: right; }
+.lg-year__bar--top i, .lg-year__month--top i{ background: #8ab4f8 !important; }
+.lg-year__months{ display: flex; width: 100%; height: 14em; margin-top: 2.4em; }
+.lg-year__months > div{ flex: 1; display: flex; flex-direction: column; margin-right: .6em; }
+.lg-year__months > div > div{ position: relative; flex: 1; border-bottom: 1px solid rgba(255,255,255,.25); }
+.lg-year__months i{ position: absolute; left: 0; right: 0; bottom: 0; border-radius: .3em .3em 0 0; background: rgba(255,255,255,.34); }
+.lg-year__months span{ font-size: 1.05em; text-align: center; margin-top: .6em; color: rgba(255,255,255,.66); }
+.lg-year__month--top span{ color: #fff; font-weight: 600; }
+.lg-year__sum{ display: flex; margin-top: 2em; }
+.lg-year__sum span{ font-size: 1.5em; font-weight: 600; padding: .6em 1.1em; border-radius: 2em; background: rgba(255,255,255,.14); margin-right: .7em; white-space: nowrap; }
+.lg-year__hint{ position: absolute; right: 5em; bottom: 2.6em; font-size: 1.15em; color: rgba(255,255,255,.66); }
+@media screen and (max-width: 767px){
+    .lg-year__body{ left: 1.4em; right: 1.4em; width: auto; }
+    .lg-year__steps{ left: 1.4em; right: 1.4em; }
+    .lg-year__pic{ left: 0; }
+    .lg-year__shade{ background: rgba(12,13,16,.78); }
+    .lg-year__number{ font-size: 9em; }
+    .lg-year__big{ margin-right: 2em; }
+    .lg-year__big b{ font-size: 5.5em; }
+    .lg-year__title{ font-size: 2.5em; }
+    .lg-year__small, .lg-year__text{ font-size: 1.25em; }
+    .lg-year__list > div, .lg-year__bar span, .lg-year__bar b{ font-size: 1.15em; }
+    .lg-year__sum{ flex-wrap: wrap; }
+    .lg-year__sum span{ font-size: 1.1em; margin-bottom: .6em; }
+    .lg-score--full{ flex-wrap: wrap; font-size: 1em; }
+    .lg-score--full span:last-child{ margin-top: .5em; }
+    .lg-score--big{ font-size: 1.1em; }
+    .lg-greet__buttons{ flex-wrap: wrap; }
+    .lg-greet__buttons .lg-greet__button{ margin-bottom: .6em; }
+}

@@ -8,6 +8,7 @@ import { progress, unfinished } from './resume'
 import { planFor } from './go'
 import { frameSize, flag } from './route'
 import { marks, marksHtml, rates, tone } from './rates'
+import { scoreHtml } from './score'
 
 const WHERE = ['main', 'category']
 
@@ -35,6 +36,7 @@ function mount(object){
     let hero = dom(`<div class="lg-hero">
         <div class="lg-hero__body">
             <div class="lg-hero__title lg-title"></div>
+            <div class="lg-hero__score lg-score"></div>
             <div class="lg-hero__marks"></div>
             <div class="lg-hero__meta"></div>
             <div class="lg-hero__text"></div>
@@ -98,11 +100,16 @@ export function endsText(info, card){
     return (tv ? 'Серия закончится в ' : 'Если начать сейчас, закончится в ') + '<b>' + clock(now(time)) + '</b>'
 }
 
+function grade(hero, card, m){
+    hero.querySelector('.lg-hero__score').innerHTML = scoreHtml(card, m)
+    hero.querySelector('.lg-hero__marks').innerHTML = marksHtml(m)
+}
+
 function draw(hero, card, info){
     titleInto(hero.querySelector('.lg-title'), info, card)
 
     hero.querySelector('.lg-hero__meta').innerHTML   = metaLine(card, info, true)
-    hero.querySelector('.lg-hero__marks').innerHTML  = marksHtml(marks(card, info))
+    grade(hero, card, marks(card, info))
     hero.querySelector('.lg-hero__text').textContent = clean((info && info.overview) || card.overview || '')
 
     let ends = endsText(info, card)
@@ -171,7 +178,7 @@ function show(card, elem){
 
             // оценки спрашиваем, только если на фильме остановились
             timer = setTimeout(() => rates(card, info, m => {
-                if(hero.lg_id == id) hero.querySelector('.lg-hero__marks').innerHTML = marksHtml(m)
+                if(hero.lg_id == id) grade(hero, card, m)
             }), 700)
         })
     }, first ? 0 : 260)

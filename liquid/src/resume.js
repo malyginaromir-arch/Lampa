@@ -8,7 +8,7 @@ function read(name){
     return data && typeof data == 'object' ? data : {}
 }
 
-function views(){
+export function views(){
     let permit = Lampa.Account.Permit || {}
     let person = permit.sync && permit.account && permit.account.profile
 

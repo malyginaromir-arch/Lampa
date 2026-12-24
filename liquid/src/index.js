@@ -31,6 +31,7 @@ import { initPhone } from './phone'
 import { initGuide } from './guide'
 import { initPictures } from './pictures'
 import { initMenu } from './menu'
+import { initYear } from './year'
 import { initCursor } from './cursor'
 import { initPlugins } from './plugins'
 
@@ -113,6 +114,7 @@ function start(){
     step('route',    initRoute)
     step('picks',    initPicks)
     step('tv',       initTv)
+    step('year',     initYear)
     step('menu',     initMenu)
     step('go',       initGo)
     step('tabs',     initTabs)

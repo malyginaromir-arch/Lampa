@@ -29,6 +29,7 @@ export default {
     tv: svg('<rect x="2.8" y="6.8" width="18.4" height="12.6" rx="3"/><path d="M8 2.9l4 3.9 4-3.9"/>'),
     drop: svg('<path d="M12 3.4c3.4 4 5.6 6.9 5.6 10.1a5.6 5.6 0 0 1-11.2 0c0-3.2 2.2-6.1 5.6-10.1z"/><path d="M9.2 14.2a2.8 2.8 0 0 0 2.4 2.4"/>'),
     screen: svg('<rect x="3" y="4.5" width="18" height="12.4" rx="2.6"/><path d="M9 20h6M7 13.6l3-3.2 2.4 2.4 1.6-1.6 3 2.8"/>'),
+    year: svg('<path d="M5 20v-6M10 20V9M15 20v-8M20 20V5"/>'),
     dice: svg('<rect x="4" y="4" width="16" height="16" rx="4.4"/><g fill="currentColor" stroke="none"><circle cx="8.8" cy="8.8" r="1.3"/><circle cx="15.2" cy="15.2" r="1.3"/><circle cx="12" cy="12" r="1.3"/></g>'),
     end: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 2"/>'),
     bell: svg('<path d="M6.4 10.2a5.6 5.6 0 0 1 11.2 0c0 4 1.7 5.6 1.7 6H4.7c0-.4 1.7-2 1.7-6zM10 19.4a2.2 2.2 0 0 0 4 0"/>'),

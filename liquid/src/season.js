@@ -1,6 +1,7 @@
 /* Новый год: поздравление, обратный отсчёт и снег на заставках */
 import { opt, now, dom, two, plural, weak } from './env'
 import { glass, refreshLens } from './glass'
+import { yearShow, yearReady, yearNumber } from './year'
 
 /** Сколько до Нового года, с 10 декабря по 14 января */
 export function season(){
@@ -105,7 +106,10 @@ export function greet(done){
                 <div class="lg-greet__title">${s.before ? 'С наступающим!' : 'С Новым годом!'}</div>
                 <div class="lg-greet__text">Пусть в новом году поводов для радости будет больше, чем фильмов в закладках. А вечером всегда найдётся что посмотреть.</div>
                 <div class="lg-greet__count"></div>
-                <div class="lg-greet__button selector focus">Спасибо, к фильмам</div>
+                <div class="lg-greet__buttons">
+                    <div class="lg-greet__button selector" data-name="ok">Спасибо, к фильмам</div>
+                    ${yearReady() ? '<div class="lg-greet__button selector" data-name="year">Итоги ' + yearNumber() + ' года</div>' : ''}
+                </div>
             </div>
         </div>
     </div>`)
@@ -128,7 +132,7 @@ export function greet(done){
         count.textContent = 'Осталось ' + (d ? d + ' ' + plural(d, 'день', 'дня', 'дней') + ' ' : '') + two(Math.floor(t % 86400 / 3600)) + ':' + two(Math.floor(t % 3600 / 60)) + ':' + two(t % 60)
     }
 
-    let close = () => {
+    let close = after => {
         if(!opened) return
 
         opened = null
@@ -146,6 +150,7 @@ export function greet(done){
             if(html.parentNode) html.parentNode.removeChild(html)
 
             if(done) done()
+            if(after === 'year') yearShow('content')
         }, 500)
     }
 
@@ -166,7 +171,8 @@ export function greet(done){
 
     opened = close
 
-    button.addEventListener('hover:enter', close)
+    $(button).on('hover:enter', () => close())
+    $(html).find('[data-name="year"]').on('hover:enter', () => close('year'))
 
     document.body.appendChild(html)
 
@@ -181,8 +187,9 @@ export function greet(done){
             Lampa.Controller.collectionSet(html)
             Lampa.Controller.collectionFocus(button, html)
         },
-        enter: close,
-        back: close
+        left: () => Navigator.canmove('left') && Navigator.move('left'),
+        right: () => Navigator.canmove('right') && Navigator.move('right'),
+        back: () => close()
     })
 
     Lampa.Controller.toggle('lg_greet')

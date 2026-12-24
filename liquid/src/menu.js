@@ -1,8 +1,9 @@
 /* Короткое меню слева: только нужное. Остальное лежит в пункте «Ещё», ничего не удаляется */
 import { opt, classic } from './env'
 import icons from './icons'
+import { yearSeason } from './year'
 
-const MAIN = ['main', 'movie', 'tv', 'cartoon', 'lg_picks', 'lg_tv', 'favorite', 'history', 'lg_more', 'settings']
+const MAIN = ['main', 'movie', 'tv', 'cartoon', 'lg_picks', 'lg_tv', 'favorite', 'history', 'lg_year', 'lg_more', 'settings']
 
 // ни в меню, ни в «Ещё»
 const GONE = ['anime', 'console', 'edit']
@@ -17,13 +18,20 @@ function action(item){
     return item.getAttribute('data-action') || ''
 }
 
+/** Место пункта в коротком меню, -1 — в «Ещё» */
+function spot(item){
+    let name = action(item)
+
+    return name == 'lg_year' && !yearSeason() ? -1 : MAIN.indexOf(name)
+}
+
 export function menu(){
     let on = opt('shortmenu') && !classic()
 
     document.body.classList.toggle('lg-shortmenu', Boolean(on))
 
     items().forEach(item => {
-        let place = MAIN.indexOf(action(item))
+        let place = spot(item)
 
         item.classList.toggle('lg-menu-off', place < 0)
         item.style.order = place < 0 ? '' : place
@@ -40,7 +48,7 @@ function full(){
 }
 
 function open(){
-    let list = items().filter(item => MAIN.indexOf(action(item)) < 0 && GONE.indexOf(action(item)) < 0 && !item.classList.contains('hidden'))
+    let list = items().filter(item => spot(item) < 0 && GONE.indexOf(action(item)) < 0 && !item.classList.contains('hidden'))
 
     Lampa.Select.show({
         title: 'Ещё',

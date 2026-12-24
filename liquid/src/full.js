@@ -7,6 +7,7 @@ import { icon } from './ui'
 import { frameSize, flag } from './route'
 import { rates, informer, tone } from './rates'
 import { goButton } from './go'
+import { scoreHtml } from './score'
 
 /** Оценки в строке Lampa: Кинопоиск, Иви, IMDb, TMDB */
 function fill(line, m){
@@ -55,6 +56,10 @@ function decorate(object, movie){
 
         if(line_rate) rates(movie, info, m => {
             fill(line_rate, m)
+
+            let text = scoreHtml(movie, m, true)
+
+            if(text) line_rate.parentNode.insertBefore(dom('<div class="lg-score lg-score--full">' + text + '</div>'), line_rate)
 
             informer(movie, info, img => line_rate.insertBefore(img, line_rate.firstChild))
         })

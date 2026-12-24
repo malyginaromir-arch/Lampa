@@ -1,4 +1,5 @@
 /* Раздел «Liquid Glass» в настройках Lampa */
+import { yearShow } from './year'
 import { applyMode } from './glass'
 import { refresh } from './weather'
 import { greet, season } from './season'
@@ -74,6 +75,7 @@ export function initSettings(){
 
     heading('Оценки')
     param('rates', 'trigger', true, 'Кинопоиск, Иви и IMDb', 'Название и год фильма отправляются в поиск Иви')
+    param('score', 'select', 'auto', 'Общая оценка', 'Одна цифра из всех оценок и ответ, смотреть или нет. Значки меняются по праздникам: снежинки, маски, сердечки', { values: { auto: 'Значки по праздникам', star: 'Всегда звёзды', off: 'Не показывать' }, onChange: reload })
     param('kp_key', 'input', '', 'Ключ для Кинопоиска', 'Необязательно. С бесплатным ключом с kinopoiskapiunofficial.tech оценка Кинопоиска будет почти у всех фильмов', { values: '', placeholder: 'Не указан' })
 
     heading('Просмотр')
@@ -100,6 +102,13 @@ export function initSettings(){
     param('city', 'input', '', 'Город', '', { values: '', placeholder: 'Определить автоматически', onChange: () => refresh(true) })
 
     heading('Праздник')
+    param('year_now', 'button', '', 'Итоги года', 'Сколько и что вы посмотрели', {
+        onChange: () => {
+            Lampa.Controller.toggle('content')
+
+            yearShow('content')
+        }
+    })
     param('snow', 'trigger', true, 'Снег на заставке и паузе', 'С 10 декабря по 14 января')
     param('greet', 'trigger', true, 'Новогоднее поздравление', '')
 
