@@ -1,9 +1,12 @@
-/* Пункт управления: погода, таймер сна, тёплый свет, статус CUB — всё одной кнопкой, в том числе поверх фильма */
+/* Быстрое меню. Дома: продолжить, телефон, погода, подписка. Поверх фильма: звук, субтитры, качество, запас загрузки, таймер сна */
 import { opt, now, clock, dateLine, dom, esc, plural, shuffle } from './env'
 import { weather, onWeather, refresh } from './weather'
 import { newYearLine } from './season'
 import { showRoute, routeText, onRoute } from './route'
-import { chooseSleep, sleepText, sleepOn, onSleep, onDark, nightLevel, setNight, NIGHT } from './sleep'
+import { chooseSleep, sleepText, sleepOn, onSleep, onDark } from './sleep'
+import { quickValues, quickRun } from './quick'
+import { lastPlan, go } from './go'
+import { showPhone, phoneReady } from './phone'
 import { glass, refreshLens } from './glass'
 import { kind } from './details'
 import { icon } from './ui'
@@ -23,12 +26,19 @@ function build(){
                 <div class="lg-control__ends"></div>
             </div>
             <div class="lg-tile lg-tile--weather selector" data-name="weather"><div class="lg-control__weather"></div></div>
+            <div class="lg-tile lg-tile--go selector" data-name="go"><div class="lg-tile__ico">${icon('go')}</div><div class="lg-tile__body"><div class="lg-tile__title"></div><div class="lg-tile__value"></div></div></div>
             <div class="lg-control__grid">
+                ${tile('sound', 'sound', 'Звук')}
+                ${tile('subs', 'subs', 'Субтитры')}
+                ${tile('quality', 'quality', 'Качество')}
+                ${tile('episodes', 'list', 'Серии')}
+                ${tile('buffer', 'buffer', 'Запас загрузки')}
+                ${tile('speed', 'speed', 'Скорость')}
+                ${tile('size', 'size', 'Размер кадра')}
                 ${tile('sleep', 'moon', 'Таймер сна')}
-                ${tile('night', 'warm', 'Тёплый свет')}
+                ${tile('phone', 'phone', 'Телефон')}
                 ${tile('net', 'net', 'Связь')}
                 ${tile('random', 'dice', 'Что посмотреть')}
-                ${tile('saver', 'screen', 'Заставка')}
                 ${tile('youtube', 'play', 'YouTube')}
             </div>
             <div class="lg-tile lg-tile--cub selector" data-name="cub">
@@ -60,7 +70,7 @@ function drawWeather(){
     let w   = weather()
     let box = html.querySelector('.lg-control__weather')
 
-    html.querySelector('.lg-tile--weather').classList.toggle('hide', !opt('weather'))
+    html.querySelector('.lg-tile--weather').classList.toggle('hide', !opt('weather') || Lampa.Player.opened())
 
     if(!w){
         box.innerHTML = '<div class="lg-control__empty">Погоды пока нет. Город можно указать в настройках Liquid Glass.</div>'
@@ -93,15 +103,38 @@ function draw(){
     else ends.innerHTML = newYearLine() ? '<span>' + newYearLine() + '</span>' : ''
 
     value('sleep', sleepText(), sleepOn())
-    value('night', NIGHT[nightLevel()], nightLevel())
     value('net', routeText(), false)
     value('youtube', 'Открыть на экране', false)
     value('random', 'Выбрать наугад', false)
-    value('saver', 'Показать сейчас', false)
 
+    value('phone', 'Поиск без пульта', false)
+
+    let film  = Lampa.Player.opened()
+    let quick = film ? quickValues() : {}
+
+    ;['sound', 'subs', 'quality', 'episodes', 'buffer', 'speed', 'size'].forEach(name => {
+        let text = quick[name]
+
+        html.querySelector('.lg-tile--' + name).classList.toggle('hide', !text)
+
+        if(text) value(name, text, false)
+    })
+
+    let plan = film ? null : lastPlan()
+    let next = html.querySelector('.lg-tile--go')
+
+    next.classList.toggle('hide', !plan)
+    html.classList.toggle('lg-control--go', Boolean(plan))
+
+    if(plan){
+        next.querySelector('.lg-tile__title').textContent = 'Продолжить: ' + (plan.record.card.title || plan.record.card.name)
+        next.querySelector('.lg-tile__value').textContent = plan.text ? plan.text.charAt(0).toUpperCase() + plan.text.slice(1) : 'С того же места'
+    }
+
+    html.querySelector('.lg-tile--phone').classList.toggle('hide', film || !phoneReady())
+    html.querySelector('.lg-tile--cub').classList.toggle('hide', film)
     html.querySelector('.lg-tile--net').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--random').classList.toggle('hide', Lampa.Player.opened())
-    html.querySelector('.lg-tile--saver').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--youtube').classList.toggle('hide', Lampa.Player.opened() || Lampa.Platform.is('android'))
 
     account()
@@ -128,10 +161,19 @@ function account(){
 
 function run(name){
     if(name == 'sleep') chooseSleep(draw)
-    if(name == 'night'){
-        setNight((nightLevel() + 1) % NIGHT.length)
-        draw()
+    if(name == 'go'){
+        close()
+
+        go(lastPlan())
     }
+    if(name == 'phone'){
+        close()
+
+        showPhone()
+    }
+
+    quickRun(name, close)
+
     if(name == 'net'){
         close()
 
@@ -144,11 +186,6 @@ function run(name){
     }
     if(name == 'weather') refresh(true)
     if(name == 'random') random()
-    if(name == 'saver'){
-        close()
-
-        Lampa.Screensaver.show()
-    }
     if(name == 'cub'){
         if(Lampa.Player.opened()) return
 
@@ -204,12 +241,21 @@ function random(){
     Lampa.Activity.push({ url: '', component: 'full', id: card.id, method: kind(card), card: card, source: card.source || 'tmdb' })
 }
 
+function first(){
+    let tiles = html.querySelectorAll('.lg-tile--go, .lg-control__grid .lg-tile')
+
+    for(let i = 0; i < tiles.length; i++) if(!tiles[i].classList.contains('hide')) return tiles[i]
+
+    return false
+}
+
 export function open(){
     if(opened) return
 
     if(!html) build()
 
     opened = true
+    last   = null
     back   = Lampa.Controller.enabled().name
 
     refresh()
@@ -232,7 +278,7 @@ export function open(){
     Lampa.Controller.add('lg_control', {
         toggle: () => {
             Lampa.Controller.collectionSet(html, false, true)
-            Lampa.Controller.collectionFocus(last && last.offsetParent ? last : html.querySelector('.lg-tile--sleep'), html, true)
+            Lampa.Controller.collectionFocus(last && last.offsetParent ? last : first(), html, true)
         },
         up: move('up'),
         down: move('down'),

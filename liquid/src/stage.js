@@ -1,5 +1,5 @@
 /* Сцена: кадр фильма во весь экран позади интерфейса */
-import { dom, kino } from './env'
+import { dom, kino, look, classic } from './env'
 
 let html, slots, view = 0, current = '', timer
 let tone = {}
@@ -46,13 +46,13 @@ function ink(img, src){
         catch(e){}
     }
 
-    html.style.setProperty('--ink', kino() ? '0,0,0' : tone[src])
+    html.style.setProperty('--ink', look() == 'gtv' ? '15,16,19' : kino() ? '0,0,0' : tone[src])
 }
 
 export function stage(src, wait){
     clearTimeout(timer)
 
-    if(!html) return
+    if(!html || classic()) return
 
     if(!src){
         html.classList.remove('lg-stage--on')

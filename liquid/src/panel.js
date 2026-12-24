@@ -14,7 +14,7 @@ export function initPanel(){
 
     glass(body, { bezel: 26 })
 
-    let button = $('<div class="player-panel__lg button selector">' + icon('moon') + '<div class="tooltip">Таймер сна и погода</div></div>')
+    let button = $('<div class="player-panel__lg button selector">' + icon('control') + '<div class="tooltip">Звук, качество, сон</div></div>')
 
     button.on('hover:enter', open)
 

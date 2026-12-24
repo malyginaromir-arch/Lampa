@@ -1,11 +1,12 @@
 /* Страница фильма: кадр во весь экран, логотип вместо заголовка, время окончания */
-import { opt, isTv, dom } from './env'
+import { opt, isTv, classic, dom } from './env'
 import { details, titleInto, image, kind } from './details'
 import { stage, stageMode } from './stage'
 import { endsText } from './hero'
 import { icon } from './ui'
 import { frameSize, flag } from './route'
 import { rates, informer, tone } from './rates'
+import { goButton } from './go'
 
 /** Оценки в строке Lampa: Кинопоиск, Иви, IMDb, TMDB */
 function fill(line, m){
@@ -33,7 +34,9 @@ function decorate(object, movie){
 
     start.classList.add('lg-full')
 
-    if(isTv()){
+    goButton(start, movie)
+
+    if(isTv() && !classic()){
         object.lg_stage = image(movie.backdrop_path || (object.card && object.card.backdrop_path), frameSize())
 
         if(Lampa.Activity.active() === object) fullStart(object)
@@ -42,7 +45,7 @@ function decorate(object, movie){
     details({ id: movie.id, name: movie.name, original_name: movie.original_name, title: movie.title, source: movie.source || object.source }, info => {
         let title = start.querySelector('.full-start-new__title')
 
-        if(title && info && info.lg_logo && isTv()){
+        if(title && info && info.lg_logo && isTv() && !classic()){
             title.classList.add('lg-title')
 
             titleInto(title, info, movie)
@@ -75,7 +78,7 @@ function decorate(object, movie){
 }
 
 export function fullStart(object){
-    if(!isTv() || !object.lg_stage) return false
+    if(!isTv() || classic() || !object.lg_stage) return false
 
     stageMode('full', true)
     stageMode('dim', object.lg_dim)

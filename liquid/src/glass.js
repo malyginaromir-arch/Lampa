@@ -4,7 +4,7 @@
  *   blur — размытие фона, блик и кромка
  *   lite — то же стекло без размытия, для слабых телевизоров
  */
-import { opt, kino } from './env'
+import { opt, kino, look, classic } from './env'
 
 const BLUR = 'backdrop-filter'
 
@@ -45,7 +45,9 @@ export function applyMode(){
     body.remove('lg--blur')
     body.remove('lg--lite')
     body.add('lg--' + mode)
-    body.toggle('lg--kino', kino())
+    body.toggle('lg', !classic())
+    body.toggle('lg--kino', kino() && !classic())
+    body.toggle('lg--gtv', look() == 'gtv')
 
     lens.forEach(l => { l.w = 0 })
 

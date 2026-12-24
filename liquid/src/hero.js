@@ -1,9 +1,10 @@
 /* Главная и каталоги: над рядами — крупная витрина того, что сейчас в фокусе */
-import { opt, isTv, weak, dom, esc, human, timer as stamp, clock, now, clean } from './env'
+import { opt, isTv, classic, weak, dom, esc, human, timer as stamp, clock, now, clean } from './env'
 import { details, runtime, titleInto, image, kind } from './details'
 import { stage, stageMode } from './stage'
 import { icon } from './ui'
 import { progress, unfinished } from './resume'
+import { planFor } from './go'
 import { frameSize, flag } from './route'
 import { marks, marksHtml, rates, tone } from './rates'
 
@@ -13,7 +14,7 @@ let timer
 let last_id = ''
 
 function allowed(object){
-    return opt('hero') && isTv() && object && WHERE.indexOf(object.component) >= 0
+    return opt('hero') && isTv() && !classic() && object && WHERE.indexOf(object.component) >= 0
 }
 
 function find(object){
@@ -75,6 +76,10 @@ export function metaLine(card, info, bare){
 export function endsText(info, card){
     let time = runtime(info, card)
     let road = progress(card)
+    let next = planFor(card)
+
+    if(next && next.next) return 'Дальше: <b>' + (next.part || 'следующая серия') + '</b>'
+
     let left = unfinished(road) ? road.duration - road.time : 0
 
     if(road && road.episode){

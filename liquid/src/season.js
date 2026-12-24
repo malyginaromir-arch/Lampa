@@ -134,6 +134,7 @@ export function greet(done){
         opened = null
 
         clearInterval(timer)
+        clearInterval(guard)
 
         html.classList.remove('lg-greet--show')
 
@@ -149,6 +150,17 @@ export function greet(done){
     }
 
     let timer = setInterval(tick, 1000)
+
+    // страница под поздравлением может догрузиться и забрать пульт себе
+    let guard = setInterval(() => {
+        let name = Lampa.Controller.enabled().name
+
+        if(name == 'lg_greet') return
+
+        back = name
+
+        Lampa.Controller.toggle('lg_greet')
+    }, 400)
 
     tick()
 
@@ -191,7 +203,7 @@ export function initSeason(){
             let tries = 0
             let wait  = setInterval(() => {
                 if(++tries > 60) return clearInterval(wait)
-                if(Lampa.Player.opened() || document.querySelector('.modal,.activity--load') || !calm()) return
+                if(Lampa.Player.opened() || document.querySelector('.modal,.activity--load,.lg-guide') || !calm()) return
 
                 clearInterval(wait)
 

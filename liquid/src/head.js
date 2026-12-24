@@ -5,6 +5,17 @@ import { weather, onWeather } from './weather'
 import { open } from './control'
 import { icon } from './ui'
 
+const NAMES = { 'open--search': 'Поиск', 'open--settings': 'Настройки', 'open--profile': 'Профиль', 'open--notice': 'Уведомления', 'notice--icon': 'Уведомления', 'open--broadcast': 'На другой экран', 'open--feed': 'Лента', 'open--friends': 'Друзья', 'open--premium': 'Premium', 'full--screen': 'Во весь экран', 'lg-open-control': 'Быстрое меню' }
+
+/** Подписи под значками: видны, когда значок в фокусе */
+function names(actions){
+    for(let c in NAMES){
+        let list = actions.querySelectorAll('.' + c)
+
+        for(let i = 0; i < list.length; i++) list[i].setAttribute('data-lg-name', NAMES[c])
+    }
+}
+
 export function initHead(){
     let head    = Lampa.Head.render(true)
     let actions = head.querySelector('.head__actions')
@@ -23,6 +34,11 @@ export function initHead(){
 
     if(anchor) $(anchor).after(button)
     else $(actions).append(button)
+
+    names(actions)
+
+    // часть значков Lampa добавляет позже
+    setTimeout(() => names(actions), 6000)
 
     let chip = dom('<div class="lg-chip"></div>')
 

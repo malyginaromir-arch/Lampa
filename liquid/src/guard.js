@@ -5,6 +5,7 @@
 import { opt } from './env'
 import { spare } from './tv'
 import { stalled } from './route'
+import { store, ahead } from './quick'
 
 const STUCK  = 20       // столько секунд ждём, прежде чем подключаться заново
 const WINDOW = 180000   // за это время считаем остановки
@@ -134,6 +135,8 @@ function often(){
     }
     else if(!told){
         told = true
+
+        if(ahead() >= 0 && ['player', 'player_panel'].indexOf(Lampa.Controller.enabled().name) >= 0) return store(true)
 
         say('Видео не успевает загружаться. Поставьте на паузу на пару минут или выберите качество ниже')
     }

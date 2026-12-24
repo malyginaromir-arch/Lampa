@@ -1,4 +1,4 @@
-/* Досмотреть: где остановились, ряд с недосмотренными фильмами и небольшой откат после долгой паузы */
+/* Где остановились и небольшой откат после долгой паузы */
 import { opt } from './env'
 import { kind } from './details'
 
@@ -45,27 +45,6 @@ export function progress(card){
 
 export function unfinished(road){
     return Boolean(road && road.percent >= 2 && road.percent < 90 && road.duration > road.time)
-}
-
-/** Ряд добавляется до запуска Lampa, чтобы попасть на первый же экран */
-export function resumeRow(){
-    if(!Lampa.ContentRows || !Lampa.ContentRows.add) return
-
-    Lampa.ContentRows.add({
-        name: 'lg_resume',
-        title: 'Досмотреть фильмы',
-        index: 0,
-        screen: ['main'],
-        call: () => {
-            let list = (Lampa.Favorite.get({ type: 'history' }) || [])
-                .filter(c => kind(c) == 'movie' && unfinished(progress(c)))
-                .slice(0, 19)
-
-            if(!list.length) return
-
-            return done => done({ results: JSON.parse(JSON.stringify(list)), title: 'Досмотреть фильмы' })
-        }
-    })
 }
 
 /** Сколько секунд вернуть после паузы такой длины */

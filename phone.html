@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1013">
+<title>Lampa: телефон вместо клавиатуры</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#0f1013;color:#fff;font:17px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.state{display:flex;align-items:center;color:#b9bdc6;font-size:15px;min-height:24px}
+.state i{width:9px;height:9px;border-radius:50%;background:#ffb35c;margin-right:10px;flex-shrink:0}
+.state.on i{background:#7ddc82}
+.state.off i{background:#ff6a5c}
+h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 18px}
+form{display:flex;flex-direction:column}
+input{width:100%;height:60px;border:2px solid #34373d;border-radius:30px;background:#1f2125;color:#fff;font:inherit;font-size:20px;padding:0 24px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus{border-color:#8ab4f8}
+input::placeholder{color:#8d929c}
+button{font:inherit;font-weight:600;border:0;border-radius:30px;height:60px;color:#fff;background:#2d3035;cursor:pointer;touch-action:manipulation}
+button:active{background:#474b53}
+button:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+form button{background:#fff;color:#0f1013;margin-top:12px;font-size:18px}
+form button:active{background:#d5d8de}
+.tip{color:#9a9fa9;font-size:14px;margin-top:12px}
+section{margin-top:36px}
+h2{font-size:18px;font-weight:600;margin-bottom:12px;overflow-wrap:anywhere}
+.row{display:flex;margin:0 -5px}
+.row button{flex:1;margin:5px;min-width:0}
+.go{width:100%;height:auto;min-height:60px;padding:14px 24px;text-align:left;overflow-wrap:anywhere}
+.hide{display:none}
+footer{margin-top:auto;padding-top:36px;color:#8d929c;font-size:13px}
+</style>
+</head>
+<body>
+<div class="state" id="state"><i></i><span>Соединяюсь с телевизором…</span></div>
+<main id="main">
+    <h1>Что ищем?</h1>
+    <form id="form">
+        <input id="q" type="search" enterkeyhint="search" autocomplete="off" maxlength="80" placeholder="Фильм или сериал" aria-label="Название фильма или сериала">
+        <button type="submit">Найти на телевизоре</button>
+    </form>
+    <p class="tip">Можно продиктовать: нажмите микрофон на клавиатуре телефона.</p>
+
+    <section id="last" class="hide">
+        <button class="go" data-a="go">Продолжить: <span></span></button>
+    </section>
+
+    <section id="film" class="hide">
+        <h2></h2>
+        <div class="row">
+            <button data-a="jump" data-s="-30">−30 с</button>
+            <button data-a="pause" id="pause">Пауза</button>
+            <button data-a="jump" data-s="30">+30 с</button>
+        </div>
+    </section>
+
+    <section>
+        <div class="row"><button data-a="back">Назад на телевизоре</button></div>
+    </section>
+</main>
+<footer>Запросы идут на телевизор через открытую службу ntfy.sh. Не показывайте код с телевизора посторонним.</footer>
+<script>
+(function(){
+    var RELAY = 'https://ntfy.sh/'
+    var id    = location.hash.replace('#', '')
+    var $     = function(q){ return document.querySelector(q) }
+    var wait
+
+    function state(text, kind){
+        $('#state').className = 'state ' + (kind || '')
+        $('#state span').textContent = text
+    }
+
+    if(!/^[a-z0-9]{24}$/.test(id)){
+        $('#main').className = 'hide'
+
+        return state('Откройте эту страницу через код на телевизоре: Быстрое меню, Телефон', 'off')
+    }
+
+    function send(data){
+        clearTimeout(wait)
+
+        wait = setTimeout(function(){ state('Телевизор не отвечает. Проверьте, что Lampa открыта', 'off') }, 7000)
+
+        var xhr = new XMLHttpRequest()
+
+        xhr.open('POST', RELAY + 'lampa-' + id + '?cache=no&firebase=no')
+        xhr.onload = function(){
+            if(xhr.status == 429) clearTimeout(wait), state('Слишком много нажатий подряд, подождите минуту', 'off')
+            else if(xhr.status >= 400) clearTimeout(wait), state('Служба ntfy.sh не принимает запросы с этого телефона. Попробуйте другую сеть: мобильную вместо Wi-Fi', 'off')
+        }
+        xhr.onerror = function(){ clearTimeout(wait), state('Нет связи. Проверьте интернет на телефоне', 'off') }
+        xhr.send(JSON.stringify(data))
+    }
+
+    var line = new EventSource(RELAY + 'lampa-' + id + '-tv/sse')
+
+    line.onopen = function(){ send({ a: 'hello' }) }
+
+    line.onmessage = function(e){
+        var data
+
+        try{ data = JSON.parse(JSON.parse(e.data).message) } catch(err){ return }
+
+        if(!data || data.a != 'state') return
+
+        clearTimeout(wait)
+
+        state('Телевизор на связи', 'on')
+
+        $('#film').className = data.film ? '' : 'hide'
+        $('#film h2').textContent = data.film || ''
+        $('#pause').textContent = data.paused ? 'Играть' : 'Пауза'
+        $('#last').className = data.last ? '' : 'hide'
+        $('#last span').textContent = data.last || ''
+    }
+
+    $('#form').addEventListener('submit', function(e){
+        e.preventDefault()
+
+        var text = $('#q').value.trim()
+
+        if(!text) return $('#q').focus()
+
+        send({ a: 'search', q: text })
+
+        $('#q').blur()
+    })
+
+    document.addEventListener('click', function(e){
+        var b = e.target.closest('[data-a]')
+
+        if(b) send({ a: b.getAttribute('data-a'), s: parseInt(b.getAttribute('data-s')) || 0 })
+    })
+
+    // вернулись к странице — проверяем, на месте ли телевизор
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) send({ a: 'hello' }) })
+})()
+</script>
+</body>
+</html>

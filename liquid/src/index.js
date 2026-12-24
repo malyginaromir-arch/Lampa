@@ -22,7 +22,13 @@ import { initRoute } from './route'
 import { initTv } from './tv'
 import { initGuard } from './guard'
 import { initRates } from './rates'
-import { initResume, resumeRow } from './resume'
+import { initResume } from './resume'
+import { initGo, goRow } from './go'
+import { initTabs, tabs } from './tabs'
+import { initPicks, pickRows } from './picks'
+import { initQuick } from './quick'
+import { initPhone } from './phone'
+import { initGuide } from './guide'
 
 function fonts(){
     let face = (name, src, range, weight) => '@font-face{font-family:"' + name + '";font-display:swap;font-weight:' + weight + ';src:url(' + src + ') format("woff2");unicode-range:' + range + '}'
@@ -48,6 +54,8 @@ function step(name, call){
 
 function screen(object){
     if(!object) return
+
+    tabs(object)
 
     stageMode('hero', false)
     stageMode('full', false)
@@ -81,7 +89,6 @@ function start(){
     style.textContent = fonts() + css
 
     document.head.appendChild(style)
-    document.body.classList.add('lg')
 
     step('glass',    initGlass)
     step('stage',    initStage)
@@ -99,7 +106,13 @@ function start(){
     step('rates',    initRates)
     step('resume',   initResume)
     step('route',    initRoute)
+    step('picks',    initPicks)
     step('tv',       initTv)
+    step('go',       initGo)
+    step('tabs',     initTabs)
+    step('quick',    initQuick)
+    step('phone',    initPhone)
+    step('guide',    initGuide)
     step('guard',    initGuard)
     step('speed',    watchSpeed)
 
@@ -133,11 +146,12 @@ if(!window.liquid_glass_ready && window.Lampa && modern()){
         type: 'other',
         version: '__VERSION__',
         name: 'Liquid Glass',
-        description: 'Новый дизайн, оценки Кинопоиска и Иви, экран паузы, телевидение и таймер сна'
+        description: 'Вид Google TV, «Продолжить» одной кнопкой, оценки Кинопоиска и Иви, телевидение, поиск с телефона'
     }
 
     step('settings', initSettings)
-    step('row', resumeRow)
+    step('row', goRow)
+    step('rows', pickRows)
 
     if(window.appready) start()
     else Lampa.Listener.follow('app', e => { if(e.type == 'ready') start() })

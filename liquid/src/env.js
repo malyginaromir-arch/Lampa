@@ -11,9 +11,18 @@ export function opt(name){
     return value
 }
 
-/** Новый вид — как в онлайн-кинотеатре, прежний — жидкое стекло */
+/** gtv — как Google TV, kino — онлайн-кинотеатр, glass — жидкое стекло, classic — обычная Lampa */
+export function look(){
+    return opt('style') || 'gtv'
+}
+
+/** Плоские оформления: без размытия и преломления */
 export function kino(){
-    return opt('style') != 'glass'
+    return look() != 'glass'
+}
+
+export function classic(){
+    return look() == 'classic'
 }
 
 /** Слабый телевизор: кадры поменьше, ничего не грузим заранее */

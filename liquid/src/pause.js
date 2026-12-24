@@ -8,6 +8,7 @@ import { glass, refreshLens } from './glass'
 import { weatherShort } from './screensaver'
 import { metaLine } from './hero'
 import { icon } from './ui'
+import { open as openControl } from './control'
 
 const IDLE = 5000
 const TURN = 13000
@@ -40,6 +41,7 @@ function build(){
                 <div class="lg-pause__slide"></div>
                 <div class="lg-pause__dots"></div>
             </div>
+            <div class="lg-pause__keys"><span><b>ОК</b>смотреть дальше</span><span><b>${icon('down')}</b>звук, субтитры, качество, сон</span></div>
         </div>
     </div>`)
 
@@ -208,7 +210,12 @@ function open(){
         pause: () => resume(false),
         back: () => resume(false),
         up: () => resume(false),
-        down: () => resume(false),
+        down: () => {
+            close()
+
+            Lampa.Controller.toggle('player')
+            openControl()
+        },
         left: () => { turn(-1); again() },
         right: () => { turn(1); again() },
         rewindForward: () => { close(); Lampa.Controller.toggle('player'); Lampa.PlayerVideo.rewind(true) },
