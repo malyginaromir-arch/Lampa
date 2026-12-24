@@ -3,6 +3,7 @@ import { applyMode } from './glass'
 import { refresh } from './weather'
 import { greet, season } from './season'
 import icons from './icons'
+import { showRoute } from './route'
 
 const NAME = 'liquid_glass'
 
@@ -46,9 +47,15 @@ export function initSettings(){
 
     heading('Просмотр')
     param('pause', 'trigger', true, 'Экран паузы', 'Часы, погода и факты через 5 секунд после паузы')
+    param('guard', 'trigger', true, 'Не давать видео зависать', 'Если видео остановилось, подключится заново с того же места, а если останавливается часто, снизит качество')
+    param('rollback', 'trigger', true, 'Откат после паузы', 'После паузы дольше минуты фильм продолжится на 7–15 секунд раньше')
     param('facts', 'trigger', true, 'Факты о кино', '')
     param('ai', 'trigger', true, 'Факты CUB Premium', 'Загружать «Интересные факты» о фильме на паузе. Нужна подписка, один запрос на фильм')
     param('saver', 'trigger', true, 'Заставка Liquid Glass', 'Заменяет обычную заставку Lampa. Заставки из магазина CUB работают как раньше')
+
+    heading('Связь')
+    param('route', 'trigger', true, 'Выбирать быстрый сервер', 'Проверяет серверы каталога и постеров, встроенные в Lampa, включает самый быстрый и предупреждает, если связь плохая')
+    param('route_now', 'button', '', 'Проверить связь', '', { onChange: showRoute })
 
     heading('Погода')
     param('weather', 'trigger', true, 'Показывать погоду', 'Данные Open-Meteo. Без города место определяется по IP через geojs.io', { onChange: () => refresh(true) })

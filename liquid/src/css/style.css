@@ -593,6 +593,35 @@ body.lg.lg-control--open .head{ opacity: 0; transition: opacity .2s; }
 .lg-dot{ display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #ff6a5c; margin-right: .5em; }
 .lg-dot--on{ background: #7ddc82; }
 
+/* метка о плохой связи */
+.lg-flag{ display: inline-flex; align-items: center; height: 2em; margin-left: 1.1em; padding: 0 1em 0 .7em; border-radius: 2em; background: rgba(255,190,80,.18); color: #ffd08a; font-weight: 600; font-size: .95em; white-space: nowrap; }
+.lg-when{ white-space: nowrap; }
+.lg-flag:first-child{ margin-left: 0; }
+.lg-flag:empty{ display: none; }
+.lg-flag--bad{ background: rgba(255,106,92,.2); color: #ffb0a7; }
+.lg-hero__ends .lg-flag .lg-ico, .lg-ends .lg-flag .lg-ico{ width: 1.3em; height: 1.3em; margin-right: .45em; }
+
+/* телевидение */
+.lg-tv__group{ padding: 0 1.5em 1.6em; }
+.lg-tv__title{ font-size: 1.4em; font-weight: 600; margin-bottom: .8em; }
+.lg-tv__grid{ display: flex; flex-wrap: wrap; margin: 0 -.5em; }
+.lg-tv__item{ width: 20%; padding: .5em; box-sizing: border-box; }
+.lg-tv__item > div{ display: flex; align-items: flex-end; height: 5.4em; padding: .9em 1.1em; box-sizing: border-box; border-radius: 1.3em; background: linear-gradient(160deg, rgba(255,255,255,.17), rgba(255,255,255,.07)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); font-size: 1.25em; font-weight: 600; line-height: 1.2; transition: transform .35s var(--spring), background .2s; }
+.true--mobile .lg-tv__item{ width: 50%; }
+.lg-tv__item.focus > div{ background: #fff; color: #111; transform: scale(1.05); }
+.lg-tv__note{ padding: 0 1.5em 3em; color: var(--soft); font-size: 1.05em; }
+
+/* проверка связи */
+.lg-net__row{ display: flex; align-items: center; padding: .7em 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 1.15em; }
+.lg-net__row > div{ flex-grow: 1; min-width: 0; }
+.lg-net__row b{ font-weight: 600; }
+.lg-net__row span{ display: block; font-size: .82em; color: rgba(255,255,255,.62); margin-top: .25em; }
+.lg-net__row em{ font-style: normal; font-weight: 600; margin-left: 1em; white-space: nowrap; }
+.lg-net .lg-dot{ margin-right: 1.1em; flex-shrink: 0; }
+.lg-net__note{ margin-top: 1.2em; font-size: 1.1em; line-height: 1.45; }
+.lg-modal-net .scroll__content{ max-height: none !important; }
+.lg-net__wait{ font-size: 1.15em; min-height: 13em; }
+
 /* ---------- Ночь и сон ---------- */
 
 .lg-night{ position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9990; pointer-events: none; transition: background-color .6s; background: transparent; }

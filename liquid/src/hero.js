@@ -1,8 +1,10 @@
 /* Главная и каталоги: над рядами — крупная витрина того, что сейчас в фокусе */
-import { opt, isTv, dom, esc, human, clock, now, clean } from './env'
+import { opt, isTv, dom, esc, human, timer as stamp, clock, now, clean } from './env'
 import { details, runtime, titleInto, image, kind } from './details'
 import { stage, stageMode } from './stage'
 import { icon } from './ui'
+import { progress, unfinished } from './resume'
+import { frameSize, flag } from './route'
 
 const WHERE = ['main', 'category']
 
@@ -69,6 +71,16 @@ export function metaLine(card, info){
 
 export function endsText(info, card){
     let time = runtime(info, card)
+    let road = progress(card)
+    let left = unfinished(road) ? road.duration - road.time : 0
+
+    if(road && road.episode){
+        let part = road.season + ' сезон, ' + road.episode + ' серия'
+
+        return left ? 'Вы остановились: ' + part + ', осталось <b>' + human(left) + '</b>' : 'Последняя просмотренная: <b>' + part + '</b>'
+    }
+
+    if(left) return 'Вы остановились на ' + stamp(road.time) + ', досмотрите к <b>' + clock(now(left)) + '</b>'
 
     if(!time) return ''
 
@@ -85,10 +97,30 @@ function draw(hero, card, info){
 
     let ends = endsText(info, card)
 
-    hero.querySelector('.lg-hero__ends').innerHTML = ends ? icon('end') + '<span>' + ends + '</span>' : ''
+    hero.querySelector('.lg-hero__ends').innerHTML = (ends ? icon('end') + '<span class="lg-when">' + ends + '</span>' : '') + flag()
 }
 
-function show(card){
+/** Соседнюю карточку готовим заранее, чтобы следующий шаг пульта открывался сразу */
+function ahead(elem){
+    let next = elem && elem.nextElementSibling
+    let card = next && next.card_data
+
+    if(!card || !card.id || card.profile_path || card.gender) return
+
+    details(card, info => {
+        if(card.backdrop_path){
+            let img = new Image()
+
+            // тот же режим, что и у сцены, иначе браузер скачает кадр второй раз
+            img.crossOrigin = 'anonymous'
+            img.src         = image(card.backdrop_path, frameSize())
+        }
+
+        if(info && info.lg_logo) new Image().src = image(info.lg_logo, 'w500')
+    })
+}
+
+function show(card, elem){
     let object = Lampa.Activity.active()
     let hero   = find(object)
 
@@ -107,7 +139,7 @@ function show(card){
     clearTimeout(timer)
 
     if(card.backdrop_path){
-        object.lg_stage = image(card.backdrop_path, 'w1280')
+        object.lg_stage = image(card.backdrop_path, frameSize())
 
         stage(object.lg_stage, 220)
     }
@@ -130,6 +162,8 @@ function show(card){
                 draw(hero, card, info)
 
                 hero.classList.remove('lg-hero--swap')
+
+                ahead(elem)
             }, 130)
         })
     }, first ? 0 : 260)
@@ -153,7 +187,7 @@ export function initHero(){
 
         if(!elem || !elem.classList) return
 
-        if(elem.card_data) show(elem.card_data)
+        if(elem.card_data) show(elem.card_data, elem)
     }
 
     document.addEventListener('hover:focus', focus, true)
@@ -162,16 +196,16 @@ export function initHero(){
     // чтобы «закончится в…» не устаревало, пока экран стоит открытым
     setInterval(() => {
         let hero = find(Lampa.Activity.active())
-        let ends = hero && hero.querySelector('.lg-hero__ends b')
+        let ends = hero && hero.querySelector('.lg-hero__ends .lg-when')
 
         if(!ends || !hero.lg_id) return
 
         let elem = document.querySelector('.activity--active .card.focus')
 
         if(elem && elem.card_data) details(elem.card_data, info => {
-            let time = runtime(info, elem.card_data)
+            let text = endsText(info, elem.card_data)
 
-            if(time) ends.textContent = clock(now(time))
+            if(text) ends.innerHTML = text
         })
     }, 30000)
 }

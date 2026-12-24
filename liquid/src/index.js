@@ -16,6 +16,10 @@ import { initSaver } from './screensaver'
 import { initControl } from './control'
 import { initSleep, initNight } from './sleep'
 import { initSeason } from './season'
+import { initRoute } from './route'
+import { initTv } from './tv'
+import { initGuard } from './guard'
+import { initResume, resumeRow } from './resume'
 
 function fonts(){
     let face = (name, src, range, weight) => '@font-face{font-family:"' + name + '";font-display:swap;font-weight:' + weight + ';src:url(' + src + ') format("woff2");unicode-range:' + range + '}'
@@ -69,6 +73,10 @@ function start(){
     step('pause',    initPause)
     step('saver',    initSaver)
     step('season',   initSeason)
+    step('resume',   initResume)
+    step('route',    initRoute)
+    step('tv',       initTv)
+    step('guard',    initGuard)
     step('speed',    watchSpeed)
 
     Lampa.Listener.follow('activity', e => {
@@ -98,6 +106,7 @@ if(!window.liquid_glass_ready && window.Lampa && modern()){
     }
 
     step('settings', initSettings)
+    step('row', resumeRow)
 
     if(window.appready) start()
     else Lampa.Listener.follow('app', e => { if(e.type == 'ready') start() })

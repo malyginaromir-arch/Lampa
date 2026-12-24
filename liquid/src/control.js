@@ -1,15 +1,14 @@
 /* Пункт управления: погода, таймер сна, тёплый свет, статус CUB — всё одной кнопкой, в том числе поверх фильма */
 import { opt, now, clock, dateLine, dom, esc, plural, shuffle } from './env'
 import { weather, onWeather, refresh } from './weather'
-import { newYearLine, season, greet } from './season'
+import { newYearLine } from './season'
+import { showRoute, routeText, onRoute } from './route'
 import { chooseSleep, sleepText, sleepOn, onSleep, onDark, nightLevel, setNight, NIGHT } from './sleep'
-import { glass, refreshLens, applyMode, currentMode } from './glass'
+import { glass, refreshLens } from './glass'
 import { kind } from './details'
 import { icon } from './ui'
 
 let html, opened = false, back = 'content', ticker, last
-
-const GLASS = { max: 'Преломление', blur: 'Размытие', lite: 'Лёгкое' }
 
 function tile(name, ico, title){
     return `<div class="lg-tile lg-tile--${name} selector" data-name="${name}"><div class="lg-tile__ico">${icon(ico)}</div><div class="lg-tile__body"><div class="lg-tile__title">${title}</div><div class="lg-tile__value"></div></div></div>`
@@ -27,10 +26,10 @@ function build(){
             <div class="lg-control__grid">
                 ${tile('sleep', 'moon', 'Таймер сна')}
                 ${tile('night', 'warm', 'Тёплый свет')}
-                ${tile('glass', 'drop', 'Стекло')}
+                ${tile('net', 'net', 'Связь')}
                 ${tile('random', 'dice', 'Что посмотреть')}
                 ${tile('saver', 'screen', 'Заставка')}
-                ${tile('snow', 'snow', 'Новый год')}
+                ${tile('youtube', 'play', 'YouTube')}
             </div>
             <div class="lg-tile lg-tile--cub selector" data-name="cub">
                 <div class="lg-tile__face"></div>
@@ -53,6 +52,7 @@ function build(){
 
     onWeather(drawWeather)
     onSleep(() => opened && draw())
+    onRoute(() => opened && draw())
     onDark(() => opened && close())
 }
 
@@ -94,15 +94,15 @@ function draw(){
 
     value('sleep', sleepText(), sleepOn())
     value('night', NIGHT[nightLevel()], nightLevel())
-    value('glass', (opt('glass') == 'auto' ? 'Авто: ' + GLASS[currentMode()].toLowerCase() : GLASS[currentMode()]), false)
+    value('net', routeText(), false)
+    value('youtube', 'Открыть на экране', false)
     value('random', 'Выбрать наугад', false)
     value('saver', 'Показать сейчас', false)
-    value('snow', season() ? 'Поздравление' : '', false)
 
-    html.querySelector('.lg-tile--snow').classList.toggle('hide', !season())
+    html.querySelector('.lg-tile--net').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--random').classList.toggle('hide', Lampa.Player.opened())
     html.querySelector('.lg-tile--saver').classList.toggle('hide', Lampa.Player.opened())
-    html.querySelector('.lg-tile--snow').classList.toggle('hide', Lampa.Player.opened() || !season())
+    html.querySelector('.lg-tile--youtube').classList.toggle('hide', Lampa.Player.opened() || Lampa.Platform.is('android'))
 
     account()
 }
@@ -132,14 +132,15 @@ function run(name){
         setNight((nightLevel() + 1) % NIGHT.length)
         draw()
     }
-    if(name == 'glass'){
-        let list = ['auto', 'max', 'blur', 'lite']
+    if(name == 'net'){
+        close()
 
-        Lampa.Storage.set('lg_slow', 'false')
-        Lampa.Storage.set('lg_glass', list[(list.indexOf(opt('glass')) + 1) % list.length])
+        showRoute()
+    }
+    if(name == 'youtube'){
+        close()
 
-        applyMode()
-        draw()
+        youtube()
     }
     if(name == 'weather') refresh(true)
     if(name == 'random') random()
@@ -147,11 +148,6 @@ function run(name){
         close()
 
         Lampa.Screensaver.show()
-    }
-    if(name == 'snow'){
-        close()
-
-        greet()
     }
     if(name == 'cub'){
         if(Lampa.Player.opened()) return
@@ -162,6 +158,27 @@ function run(name){
 
         setTimeout(() => Lampa.Settings.create('account'), 60)
     }
+}
+
+/** Обычный YouTube для телевизоров: та же страница, что и у приложения. Встроить её внутрь Lampa сайт не разрешает */
+function youtube(){
+    let from = Lampa.Controller.enabled().name
+
+    let stay = () => {
+        Lampa.Modal.close()
+        Lampa.Controller.toggle(from)
+    }
+
+    Lampa.Modal.open({
+        title: 'YouTube',
+        html: $('<div class="about">Откроется YouTube для телевизора, Lampa при этом закроется. Чтобы вернуться, нажмите «Назад» или запустите Lampa заново.</div>'),
+        size: 'small',
+        onBack: stay,
+        buttons: [
+            { name: 'Остаться', onSelect: stay },
+            { name: 'Открыть', onSelect: () => { window.location.href = 'https://www.youtube.com/tv' } }
+        ]
+    })
 }
 
 function random(){
